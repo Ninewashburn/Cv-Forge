@@ -54,6 +54,20 @@ export function normalizeToken(word: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+/** Réécrit un mot-clé (sans accent ni majuscule) comme il figure dans l'annonce. */
+export function asWritten(keyword: string, source: string): string {
+  const forms = new Map<string, string>();
+  for (const [raw] of source.matchAll(TOKEN_RE)) {
+    const word = raw.replace(/\.+$/, '');
+    const key = normalizeToken(word);
+    if (!forms.has(key)) forms.set(key, word);
+  }
+  return keyword
+    .split(' ')
+    .map((part) => forms.get(part) ?? part)
+    .join(' ');
+}
+
 const MIN_STEM = 5;
 const DERIVATION_SUFFIXES = ['ement', 'ation', 'ateur', 'eur', 'er', 'e'] as const;
 

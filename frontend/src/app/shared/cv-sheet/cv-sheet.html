@@ -1,0 +1,29 @@
+@for (row of rows(); track $index) {
+  <div class="line" [class]="'line k-' + row.block.kind" [attr.data-state]="row.state">
+    <p class="content">
+      <span>{{ row.block.text }}</span>
+      @if (row.block.aside) {
+        <span class="aside">{{ row.block.aside }}</span>
+      }
+    </p>
+    @if (row.state === 'proven') {
+      <button
+        type="button"
+        class="tab"
+        [attr.aria-expanded]="isOpen($index)"
+        (click)="toggle($index)"
+      >
+        Prouvé
+      </button>
+    } @else if (row.state === 'unproven') {
+      <span class="tab">Sans preuve</span>
+    }
+    @if (row.state === 'proven' && isOpen($index)) {
+      <div class="proof">
+        @for (proof of row.proofs; track $index) {
+          <p>{{ proof }}</p>
+        }
+      </div>
+    }
+  </div>
+}

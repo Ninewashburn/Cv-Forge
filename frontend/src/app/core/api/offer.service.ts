@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   AdaptResult,
+  ConfirmedAddition,
   CopilotPrompt,
   CopilotPromptRequest,
   CvVariant,
@@ -63,7 +64,10 @@ export class OfferService {
 
   /** Avec `adapted_text` : variante portant l'adaptation validée du wizard.
    *  Sans corps : génération tracée depuis les faits. */
-  generateVariant(id: string, body: { adapted_text?: string } = {}): Observable<CvVariant> {
+  generateVariant(
+    id: string,
+    body: { adapted_text?: string; additions?: ConfirmedAddition[] } = {},
+  ): Observable<CvVariant> {
     return this.http.post<CvVariant>(`${this.base}/${id}/variants`, body);
   }
 

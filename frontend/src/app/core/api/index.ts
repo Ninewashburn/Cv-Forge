@@ -7,3 +7,4 @@ export * from './application.service';
 export * from './backup.service';
 export * from './extract.service';
 export * from './llm.service';
+export * from './cv.service';

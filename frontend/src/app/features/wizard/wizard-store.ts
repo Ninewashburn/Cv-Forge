@@ -1,8 +1,25 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { EMPTY, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import {
+  catchError,
+  debounceTime,
+  EMPTY,
+  forkJoin,
+  map,
+  Observable,
+  of,
+  skip,
+  switchMap,
+  tap,
+} from 'rxjs';
 
-import { ApplicationService, OfferService, VariantService } from '../../core/api';
+import {
+  ApplicationService,
+  CvService,
+  OfferService,
+  ProfileService,
+  VariantService,
+} from '../../core/api';
 import { describeError } from '../../core/api/errors';
 import { downloadBlob, fileSlug } from '../../core/download';
 import {
@@ -10,7 +27,9 @@ import {
   Application,
   ApplicationStatus,
   CopilotPrompt,
+  CvPreview,
   CvVariant,
+  Draft,
   fail,
   MatchingResult,
   Notice,
@@ -18,6 +37,7 @@ import {
   ok,
   PromptKind,
 } from '../../core/models';
+import { SheetMark } from '../../shared/cv-sheet/sheet-rows';
 import { SampleKind, SAMPLES } from './samples';
 
 /** Case d'un mot-clé de l'offre : sur le CV / révélé par LinkedIn / nulle part. */
@@ -27,6 +47,12 @@ export interface AnalysedKeyword {
   keyword: string;
   frequency: number;
   bucket: Bucket;
+}
+
+/** Preuve reliée à un passage ajouté : son identifiant et ce qu'elle dit. */
+export interface LinkedProof {
+  readonly id: string;
+  readonly text: string;
 }
 
 export interface Analysis {
@@ -58,6 +84,8 @@ export class WizardStore {
   private readonly offers = inject(OfferService);
   private readonly variants = inject(VariantService);
   private readonly applications = inject(ApplicationService);
+  private readonly cv = inject(CvService);
+  private readonly profile = inject(ProfileService);
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
@@ -68,6 +96,8 @@ export class WizardStore {
       this.adaptedText();
       this.exportReady.set(false);
     });
+    this.restoreDraft();
+    this.keepDraft();
   }
 
   readonly step = signal(1);
@@ -84,6 +114,21 @@ export class WizardStore {
   readonly adaptedText = signal('');
   /** Index des passages ajoutés confirmés « vrai et prouvable » (étape Avant/Après). */
   readonly confirmedAdditions = signal<ReadonlySet<number>>(new Set());
+  /** Passages ajoutés par rapport à l'original, et preuve reliée à chacun. */
+  readonly additions = signal<readonly string[]>([]);
+  readonly additionProofs = signal<ReadonlyMap<number, LinkedProof>>(new Map());
+  /** Preuves pré-écrites de l'exemple guidé (vide pour un vrai CV). */
+  readonly exampleProofs = signal<readonly string[]>([]);
+  readonly provenCount = computed(
+    () => this.additions().filter((_, index) => this.additionProofs().has(index)).length,
+  );
+  /** Étiquettes de l'aperçu final : chaque ajout, prouvé ou non. */
+  readonly marks = computed<SheetMark[]>(() =>
+    this.additions().map((claim, index) => ({
+      claim,
+      proof: this.additionProofs().get(index)?.text ?? null,
+    })),
+  );
 
   /** Vrai quand l'Avant/Après a été validé en entier - condition d'accès à l'Export. */
   readonly exportReady = signal(false);
@@ -104,12 +149,16 @@ export class WizardStore {
   readonly cvReady = computed(() => this.cvText().trim().length >= MIN_CHARS);
   readonly canAnalyse = computed(() => this.offerReady() && this.cvReady());
 
-  /** Du contenu est en jeu et rien n'a été exporté : prévenir avant de fermer l'onglet. */
+  /** Une adaptation est en cours et rien n'a été exporté. Un CV seul ne compte
+   *  pas : il est gardé d'une candidature à l'autre. */
   readonly hasUnsavedWork = computed(
     () =>
-      (this.offerText().trim().length > 0 || this.cvText().trim().length > 0) &&
+      (this.offerText().trim().length > 0 || this.adaptedText().trim().length > 0) &&
       this.application() === null,
   );
+
+  /** Le brouillon n'est pas encore enregistré : prévenir avant de fermer l'onglet. */
+  readonly draftPending = signal(false);
 
   /** Pourquoi une étape est encore fermée - null si elle est accessible. Même
    *  règle que goTo(), formulée pour l'utilisateur. */
@@ -133,15 +182,21 @@ export class WizardStore {
   /** Page blanche : efface tout le parcours en mémoire (les données déjà
    *  enregistrées en base - offres, candidatures - ne bougent pas). */
   reset(): void {
-    this.offerText.set('');
     this.cvText.set('');
+    this.newApplication();
+  }
+
+  /** Nouvelle offre, même CV : le cas courant quand on postule plusieurs fois. */
+  newApplication(): void {
+    this.offerText.set('');
     this.linkedinText.set('');
     this.offer.set(null);
     this.analysis.set(null);
     this.busy.set(false);
     this.error.set(null);
     this.adaptedText.set('');
-    this.confirmedAdditions.set(new Set());
+    this.clearConfirmations();
+    this.exampleProofs.set([]);
     this.exportReady.set(false);
     this.variant.set(null);
     this.application.set(null);
@@ -170,12 +225,18 @@ export class WizardStore {
 
     const adapted = this.adaptedText();
     const existing = this.variant();
+    // Un texte corrigé donne une NOUVELLE version : celle déjà envoyée reste
+    // consultable telle quelle depuis l'accueil.
     const variant$: Observable<CvVariant> =
       existing && this.variantText === adapted
         ? of(existing)
-        : existing
-          ? this.variants.update(existing.id, { adapted_text: adapted, status: 'validated' })
-          : this.offers.generateVariant(offer.id, { adapted_text: adapted });
+        : this.offers.generateVariant(offer.id, {
+            adapted_text: adapted,
+            additions: this.additions().map((text, index) => ({
+              text,
+              proof_id: this.additionProofs().get(index)?.id ?? null,
+            })),
+          });
 
     // Le PDF part avant la création du suivi : si cette dernière échoue, le
     // message doit dire que le fichier, lui, est bien arrivé.
@@ -194,8 +255,9 @@ export class WizardStore {
           downloadBlob(blob, `cv-adapte-${fileSlug(offer.title, 'offre')}.pdf`);
           downloaded = true;
           const known = this.application();
+          if (known?.variant_id === variant.id) return of(known);
           return known
-            ? of(known)
+            ? this.applications.update(known.id, { variant_id: variant.id })
             : this.applications.create({ offer_id: offer.id, variant_id: variant.id });
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -204,9 +266,8 @@ export class WizardStore {
         next: (application) => {
           this.application.set(application);
           this.exportBusy.set(false);
-          this.exportNotice.set(
-            ok('PDF téléchargé - tu le trouveras dans ton dossier « Téléchargements ».'),
-          );
+          this.saveDraft();
+          this.exportNotice.set(ok('PDF téléchargé. Il est dans tes téléchargements.'));
         },
         error: (err: unknown) => {
           const fallback = downloaded ? EXPORT_TRACK_FALLBACK : EXPORT_FALLBACK;
@@ -259,7 +320,7 @@ export class WizardStore {
     const signature = `${this.cvText()}\u0000${this.adaptedText()}`;
     if (signature !== this.diffSignature) {
       this.diffSignature = signature;
-      this.confirmedAdditions.set(new Set());
+      this.clearConfirmations();
     }
   }
 
@@ -273,6 +334,33 @@ export class WizardStore {
     this.confirmedAdditions.set(next);
   }
 
+  /** Relie une preuve à un passage ajouté, ou retire le lien (null). */
+  linkProof(index: number, proof: LinkedProof | null): void {
+    const next = new Map(this.additionProofs());
+    if (proof) next.set(index, proof);
+    else next.delete(index);
+    this.additionProofs.set(next);
+  }
+
+  preview(text: string): Observable<CvPreview> {
+    return this.cv.preview(text);
+  }
+
+  /** Exemple complet : l'adaptation est déjà faite, pour voir le résultat tout de suite. */
+  tryExample(kind: SampleKind): void {
+    this.reset();
+    this.loadSample(kind);
+    this.adaptedText.set(SAMPLES[kind].adapted);
+    this.exampleProofs.set(SAMPLES[kind].proofs);
+    this.analyse();
+  }
+
+  /** Reprend un brouillon : relance la comparaison, puis revient à l'adaptation. */
+  resume(): void {
+    if (this.analysis() || !this.canAnalyse()) return;
+    this.analyse(this.adaptedText().trim() ? 3 : 2);
+  }
+
   loadSample(kind: SampleKind): void {
     const sample = SAMPLES[kind];
     this.offerText.set(sample.offer);
@@ -280,8 +368,16 @@ export class WizardStore {
     this.linkedinText.set(sample.linkedin);
   }
 
-  analyse(): void {
+  analyse(nextStep = 2): void {
     if (!this.canAnalyse() || this.busy()) return;
+    // CV déjà envoyé pour cette offre et nouvelle annonce collée : c'est une
+    // autre candidature, l'offre d'origine ne doit pas être écrasée.
+    if (this.application() && this.offer()?.raw_text !== this.offerText()) {
+      this.offerId = null;
+      this.variant.set(null);
+      this.application.set(null);
+      this.adaptedText.set('');
+    }
     this.busy.set(true);
     this.error.set(null);
 
@@ -306,7 +402,7 @@ export class WizardStore {
         next: ({ cv, linkedin }) => {
           this.analysis.set(this.combine(cv, linkedin));
           this.busy.set(false);
-          this.setStep(2);
+          this.setStep(nextStep);
         },
         error: (err: unknown) => {
           this.error.set(describeError(err, ANALYSE_FALLBACK));
@@ -314,6 +410,62 @@ export class WizardStore {
         },
       });
   }
+
+  private clearConfirmations(): void {
+    this.confirmedAdditions.set(new Set());
+    this.additions.set([]);
+    this.additionProofs.set(new Map());
+  }
+
+  /** Relit le brouillon à l'ouverture, à défaut le CV du profil. Sans effet si l'utilisateur écrit déjà. */
+  private restoreDraft(): void {
+    forkJoin({ draft: this.cv.draft(), profile: this.profile.get() })
+      .pipe(
+        catchError(() => EMPTY), // pas de brouillon lisible : on démarre à vide
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ draft, profile }) => {
+        if (this.offerText() || this.cvText() || this.adaptedText()) return;
+        this.offerText.set(draft.offer_text);
+        this.cvText.set(draft.cv_text || (profile.raw_import_text ?? ''));
+        this.linkedinText.set(draft.linkedin_text);
+        this.adaptedText.set(draft.adapted_text);
+      });
+  }
+
+  /** Enregistre le parcours à chaque pause de frappe : sur téléphone, passer
+   *  dans l'application ChatGPT peut suffire à faire fermer la page. */
+  private keepDraft(): void {
+    toObservable(this.draft)
+      .pipe(
+        skip(1), // état initial, rien à enregistrer
+        tap(() => this.draftPending.set(true)),
+        debounceTime(600),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.saveDraft());
+  }
+
+  private saveDraft(): void {
+    this.cv
+      .saveDraft(this.draft())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.draftPending.set(false),
+        error: () => this.draftPending.set(true), // le navigateur préviendra à la fermeture
+      });
+  }
+
+  /** Une fois le CV envoyé, seul l'original est gardé pour la candidature suivante. */
+  private readonly draft = computed<Draft>(() => {
+    const sent = this.application() !== null;
+    return {
+      offer_text: sent ? '' : this.offerText(),
+      cv_text: this.cvText(),
+      linkedin_text: sent ? '' : this.linkedinText(),
+      adapted_text: sent ? '' : this.adaptedText(),
+    };
+  });
 
   /** Combine la couverture CV et LinkedIn en un tri à 3 cases + double score. */
   private combine(cv: MatchingResult, linkedin: MatchingResult | null): Analysis {

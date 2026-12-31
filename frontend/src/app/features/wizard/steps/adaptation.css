@@ -1,344 +1,240 @@
 :host {
   display: block;
 }
-
-h2 {
-  font: 700 23px/1.25 var(--serif);
-  margin: 0 0 8px;
-}
-.lead {
-  color: var(--muted);
-  font-size: 14.5px;
-  margin: 0 0 18px;
-  max-width: 680px;
-}
-
-/* Mode copilote (dépliant) */
-.copilote {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #fdfaf7, var(--card));
-  margin-bottom: 16px;
-}
-.copilote summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 14px 18px;
-  font: 700 15px var(--serif);
-}
-.copilote summary::-webkit-details-marker {
-  display: none;
-}
-.copilote summary::before {
-  content: '▸ ';
-  color: var(--ember);
-}
-.copilote[open] summary::before {
-  content: '▾ ';
-}
-.copilote-body {
-  padding: 0 18px 16px;
-}
-.copilote-body p {
-  margin: 0 0 12px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-
-.intents {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.fold {
   margin-bottom: 12px;
 }
+
+/* ------------------------------------------------------- aide de son IA */
+.intents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
 .intent {
+  display: grid;
+  gap: 2px;
+  text-align: left;
   border: 1px solid var(--line);
+  border-radius: 5px;
   background: var(--card);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font: 600 13px var(--sans);
-  color: var(--muted);
+  padding: 10px 12px;
+  color: var(--ink);
+  font: 14.5px/1.35 var(--sans);
   cursor: pointer;
+}
+.intent span {
+  color: var(--muted);
 }
 .intent:hover {
   border-color: var(--ink);
-  color: var(--ink);
 }
 .intent.on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  border-color: var(--ember);
+  background: var(--ember-soft);
 }
-
 .prompt-out {
-  width: 100%;
   min-height: 160px;
-  margin-top: 12px;
-  font: 12px/1.6 var(--mono);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: #f7f7f3;
-  color: #3a3933;
-  resize: vertical;
+  margin-top: 14px;
+  font-size: 14px;
 }
 
-/* Niveau clé API */
+/* ------------------------------------------------------------- clé API */
 .key-input {
   flex: 1;
   min-width: 220px;
   max-width: 420px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 12px;
-  font: 13px var(--mono);
-  background: #fdfdfb;
-}
-.key-input:focus {
-  outline: 2px solid var(--ember);
-  outline-offset: 0;
-  border-color: transparent;
-}
-.key-state {
-  font-size: 13.5px;
 }
 .key-state code {
-  font: 12px var(--mono);
-  background: #f4f4f0;
-  padding: 2px 6px;
-  border-radius: 4px;
+  font: 13px var(--code);
 }
-
 .consent-box {
-  border: 1px dashed #c9c8c0;
-  border-radius: 10px;
-  background: #fafaf8;
-  padding: 12px 14px;
-}
-.consent-what {
-  font: 13px/1.6 var(--sans);
-  color: var(--ink);
+  background: var(--well);
+  border-radius: 5px;
+  padding: 4px 16px 16px;
 }
 .consent-check {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font: 600 13px var(--sans);
-  cursor: pointer;
-  margin: 4px 0 2px;
+  gap: 9px;
+  font-weight: 600;
+  margin-bottom: 14px;
 }
 .consent-check input {
   accent-color: var(--ember);
 }
-.notice {
-  margin: 10px 0 0;
-}
-.api-hint {
-  font: 12.5px/1.5 var(--sans);
-  color: var(--muted);
-  margin: 10px 0 0;
-}
-.hint {
-  font: 12.5px var(--sans);
-  color: var(--muted);
-}
 
-/* Grille d'adaptation */
-.adapt-grid {
+/* -------------------------------------------------------------- établi */
+.workbench {
   display: grid;
-  grid-template-columns: 1fr 1fr 280px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) 276px;
+  gap: 28px;
   align-items: start;
+  margin-top: 24px;
 }
-@media (max-width: 1080px) {
-  .adapt-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .live-panel {
-    grid-column: 1 / -1;
-    order: -1;
-    position: static;
-  }
-}
-@media (max-width: 840px) {
-  .adapt-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.pane-label {
-  font: 700 11px var(--mono);
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin-bottom: 8px;
+.pane-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  /* Hauteur fixe : sans elle, le bouton « Repartir de l'original » rend la
-     colonne de droite plus haute que celle de gauche et decale son textarea. */
-  min-height: 26px;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 8px;
 }
-
-textarea {
-  width: 100%;
-  /* La rangée de travail remplit la hauteur restante de l'écran (~chrome déduit). */
-  min-height: max(320px, calc(100dvh - 500px));
-  max-height: 80vh;
-  resize: vertical;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
-  font: 13.5px/1.6 var(--mono);
+.pane-head h3,
+.pane-conseils h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.tabs {
+  display: flex;
+  gap: 16px;
+}
+.tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 9px 0 6px;
+  font: 600 16px var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+}
+.tabs button.on {
   color: var(--ink);
-  background: #fdfdfb;
-}
-textarea:focus {
-  outline: 2px solid var(--ember);
-  outline-offset: 0;
-  border-color: transparent;
-}
-textarea[readonly] {
-  background: #f7f7f3;
-  color: #3a3933;
+  border-bottom-color: var(--ember);
 }
 
-/* --- Surlignage live (etape 3) : overlay a FOND SEULEMENT sous le textarea ---
-   Le vrai texte (net, selectionnable) reste sur le textarea au premier plan ;
-   l'overlay ne peint que des bandes de couleur derriere. Metriques identiques
-   au pixel (meme police, padding, bordure, gouttiere) : aucun gras, jamais,
-   sinon les glyphes se decalent. Rendu par interpolation {{ }}, pas d'innerHTML. */
+/* Le champ et son fond de surlignage partagent EXACTEMENT ces mesures. */
+.cv-text {
+  box-sizing: border-box;
+  width: 100%;
+  height: max(420px, calc(100dvh - 330px));
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: 15.5px/1.6 var(--sans);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-y: scroll;
+  resize: none;
+}
 .editor-wrap {
   position: relative;
 }
 .highlight-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  overflow: hidden;
   pointer-events: none;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: #fdfdfb;
-  font: 13.5px/1.6 var(--mono);
+  background: var(--card);
   color: transparent;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  scrollbar-gutter: stable;
 }
 .seg-keyword {
   background: var(--ok-soft);
-  border-radius: 2px;
 }
 .seg-section {
   background: var(--ember-soft);
-  border-radius: 2px;
 }
 .has-overlay {
   position: relative;
-  z-index: 1;
   background: transparent;
-  scrollbar-gutter: stable;
 }
 
-.btn-link {
-  background: none;
-  border: 0;
-  color: var(--ember);
-  font: 600 12.5px var(--sans);
-  padding: 4px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-/* Panneau matching live */
-.live-panel {
-  position: sticky;
-  top: 14px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px 16px;
-}
-.live-panel h3 {
-  font: 700 11px var(--mono);
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin: 0 0 10px;
-}
-.live-score {
-  font: 700 38px/1 var(--mono);
-  letter-spacing: -1px;
-}
-.live-score small {
-  font-size: 17px;
-  color: var(--muted);
-}
-
-.score-track {
-  height: 8px;
-  background: #e8e7df;
-  border-radius: 99px;
-  overflow: hidden;
-  margin: 8px 0 6px;
-}
-.score-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--ember), #e8b23a);
-  border-radius: 99px;
-  transition: width 0.35s ease;
-}
-
-.live-miss-title {
-  font: 700 10.5px var(--mono);
-  letter-spacing: 0.1em;
-  color: var(--warn);
-  margin: 10px 0 8px;
-}
-.live-chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.chip {
-  font: 600 11.5px var(--mono);
-  padding: 5px 9px;
-  border-radius: 6px;
-  display: inline-flex;
-  gap: 6px;
-}
-.chip-miss {
-  background: var(--warn-soft);
-  color: var(--warn);
-  border: 1px dashed #d9b36a;
-}
-.live-done {
-  font: 600 12.5px var(--sans);
-  color: var(--ok);
-}
-.live-note {
-  font: 11.5px/1.5 var(--sans);
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  margin: 12px 0 0;
+.pane-conseils {
+  display: grid;
+  gap: 28px;
   padding-top: 10px;
 }
-
-.row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 14px;
+.track {
+  height: 8px;
+  background: #cfd6db;
+  margin: 10px 0 12px;
 }
-.spacer {
-  flex: 1;
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.3s ease;
 }
-.footer-row {
+.pane-conseils .hint {
+  margin: 0 0 9px;
+}
+.pane-conseils .chip {
+  background: var(--card);
+}
+.remark {
   border-top: 1px solid var(--line);
-  margin-top: 20px;
-  padding-top: 16px;
+  padding: 11px 0;
+  font-size: 14.5px;
+}
+.remark q {
+  display: block;
+  font-weight: 620;
+  quotes: '« ' ' »';
+}
+.remark p {
+  margin: 3px 0 0;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------- une vue à la fois */
+.views {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pane-conseils {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .views {
+    display: flex;
+    gap: 4px;
+    background: #cfd6db;
+    border-radius: 6px;
+    padding: 4px;
+    margin-top: 18px;
+  }
+  .views button {
+    flex: 1;
+    min-height: 42px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    font: 620 15px var(--sans);
+    color: var(--ink);
+  }
+  .views button.on {
+    background: var(--card);
+  }
+  .count {
+    display: inline-block;
+    min-width: 21px;
+    margin-left: 4px;
+    border-radius: 11px;
+    background: var(--ember);
+    color: #fff;
+    font-size: 13px;
+    line-height: 21px;
+  }
+  .workbench {
+    display: block;
+    margin-top: 10px;
+  }
+  .workbench[data-view='texte'] .pane:not(.pane-texte),
+  .workbench[data-view='apercu'] .pane:not(.pane-apercu),
+  .workbench[data-view='conseils'] .pane:not(.pane-conseils) {
+    display: none;
+  }
+  .pane-conseils {
+    grid-template-columns: 1fr;
+  }
+  .cv-text {
+    height: max(300px, calc(100dvh - 330px));
+    font-size: 16px;
+  }
 }

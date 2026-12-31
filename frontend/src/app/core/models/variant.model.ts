@@ -22,6 +22,12 @@ export interface CvVariant extends Timestamped {
   sentences: GeneratedSentence[];
 }
 
+/** Passage confirmé dans l'Avant/Après, avec sa preuve s'il en a une. */
+export interface ConfirmedAddition {
+  text: string;
+  proof_id: string | null;
+}
+
 export interface CvVariantUpdate {
   recommended_title?: string;
   recommended_summary?: string;

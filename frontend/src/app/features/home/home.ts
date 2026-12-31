@@ -1,13 +1,18 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
 import { ApplicationService, BackupService, OfferService, ProfileService } from '../../core/api';
 import { describeError } from '../../core/api/errors';
 import { downloadBlob } from '../../core/download';
-import { Application, ApplicationStatus, fail, MasterProfile, Notice, ok } from '../../core/models';
+import { Application, APPLICATION_STATUSES, fail, Notice, ok } from '../../core/models';
+import { CvSheet } from '../../shared/cv-sheet/cv-sheet';
+import { WizardStore } from '../wizard/wizard-store';
+import { SentCv } from './sent-cv';
+import { SHOWCASE_BLOCKS, SHOWCASE_MARKS, SHOWCASE_OPEN } from './showcase';
 
 type ConnectionState = 'loading' | 'connected' | 'error';
 
@@ -24,10 +29,11 @@ const RESTORE_FALLBACK = "La sauvegarde n'a pas pu être restaurée. Vérifie le
 const APPLICATIONS_FALLBACK = "Tes candidatures n'ont pas pu être chargées.";
 const TRACK_FALLBACK = "Le statut n'a pas pu être enregistré. Réessaie.";
 
-/** Accueil V1 : état de l'application, suivi des candidatures, sauvegarde (export/import ZIP). */
+/** Accueil : ce que fait CVForge, montré sur un exemple ; puis, dès qu'il y en a,
+ *  les candidatures suivies et la sauvegarde (export/import ZIP). */
 @Component({
   selector: 'cvforge-home',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, CvSheet, SentCv],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,8 +45,15 @@ export class Home {
   private readonly backup = inject(BackupService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly inBrowser = environment.inBrowser;
   readonly state = signal<ConnectionState>('loading');
-  readonly profile = signal<MasterProfile | null>(null);
+  protected readonly store = inject(WizardStore);
+  private readonly router = inject(Router);
+  protected readonly showcase = {
+    blocks: SHOWCASE_BLOCKS,
+    marks: SHOWCASE_MARKS,
+    open: SHOWCASE_OPEN,
+  } as const;
   protected readonly loadError = signal('');
   protected readonly backupNotice = signal<Notice | null>(null);
   protected readonly restoring = signal(false);
@@ -49,16 +62,53 @@ export class Home {
   /** Micro-suivi : toutes les candidatures exportées, modifiables ici à tout moment. */
   protected readonly applications = signal<TrackedApplication[]>([]);
   protected readonly applicationsNotice = signal<Notice | null>(null);
-  protected readonly statuses: readonly { value: ApplicationStatus; label: string }[] = [
-    { value: 'envoyee', label: 'Envoyée' },
-    { value: 'reponse', label: 'Réponse reçue' },
-    { value: 'entretien', label: 'Entretien obtenu' },
-    { value: 'refus', label: 'Refus' },
-  ];
+  protected readonly statuses = APPLICATION_STATUSES;
+  /** Candidature dont le CV envoyé est affiché. */
+  protected readonly openedId = signal<string | null>(null);
 
   constructor() {
     this.loadProfile();
     this.loadApplications();
+  }
+
+  /** L'exemple remplace le parcours en cours : on ne l'efface pas sans demander. */
+  protected tryExample(): void {
+    if (
+      this.store.hasUnsavedWork() &&
+      !window.confirm("L'exemple va remplacer ta candidature en cours. Continuer ?")
+    ) {
+      return;
+    }
+    this.store.tryExample('dev');
+    void this.router.navigateByUrl('/atelier');
+  }
+
+  protected resume(): void {
+    this.store.resume();
+    void this.router.navigateByUrl('/atelier');
+  }
+
+  protected toggleSent(tracked: TrackedApplication): void {
+    const id = tracked.application.id;
+    this.openedId.set(this.openedId() === id ? null : id);
+  }
+
+  protected removeApplication(tracked: TrackedApplication): void {
+    if (!window.confirm(`Retirer « ${tracked.title} » de tes candidatures ?`)) return;
+    this.applicationsNotice.set(null);
+    this.applicationService
+      .remove(tracked.application.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () =>
+          this.applications.update((list) =>
+            list.filter((t) => t.application.id !== tracked.application.id),
+          ),
+        error: (err: unknown) =>
+          this.applicationsNotice.set(
+            fail(describeError(err, "La candidature n'a pas pu être retirée. Réessaie.")),
+          ),
+      });
   }
 
   /** Sauvegarde ZIP reçue comme un fichier : on peut dire si ça a marché. Avant,
@@ -147,10 +197,7 @@ export class Home {
       .get()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (profile) => {
-          this.profile.set(profile);
-          this.state.set('connected');
-        },
+        next: () => this.state.set('connected'),
         error: (err: unknown) => {
           this.loadError.set(describeError(err, LOAD_FALLBACK));
           this.state.set('error');

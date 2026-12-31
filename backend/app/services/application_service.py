@@ -48,6 +48,8 @@ def update_application(
 ) -> Application:
     application = get_application(session, application_id)
     changes = data.model_dump(exclude_unset=True)
+    if changes.get("variant_id") is not None:
+        get_variant(session, changes["variant_id"])  # NotFoundError si elle n'existe pas
     if changes.get("status") is not None:
         changes["status"] = data.status.value
     for field, value in changes.items():

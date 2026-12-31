@@ -9,8 +9,10 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { environment } from '../../../../environments/environment';
 import { ExtractService } from '../../../core/api';
 import { describeError } from '../../../core/api/errors';
+import { SampleKind, SAMPLES } from '../samples';
 import { WizardStore } from '../wizard-store';
 
 type ImportTarget = 'offer' | 'cv' | 'linkedin';
@@ -30,6 +32,8 @@ export class SourcesStep {
   private readonly extractService = inject(ExtractService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly inBrowser = environment.inBrowser;
+
   /** Zone en cours de lecture de fichier (null = aucune). */
   protected readonly importing = signal<ImportTarget | null>(null);
   protected readonly importError = signal('');
@@ -44,6 +48,16 @@ export class SourcesStep {
     if (!offer) return "Il manque l'offre d'emploi (ou son texte est trop court).";
     return 'Il manque ton CV (ou son texte est trop court).';
   });
+
+  /** Un exemple ne remplace jamais un vrai texte sans demander. */
+  protected loadSample(kind: SampleKind): void {
+    const written = this.store.offerText() || this.store.cvText();
+    const isSample = Object.values(SAMPLES).some((s) => s.cv === this.store.cvText());
+    if (written && !isSample && !window.confirm("L'exemple va remplacer tes textes. Continuer ?")) {
+      return;
+    }
+    this.store.loadSample(kind);
+  }
 
   /** « Importer un fichier » : extraction locale, le texte reste éditable avant analyse. */
   protected onImportFile(target: ImportTarget, input: HTMLInputElement): void {

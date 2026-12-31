@@ -1,15 +1,12 @@
-<p class="eyebrow">SOURCE DE VÉRITÉ</p>
-<h2>Ton profil maître & ta banque de preuves</h2>
+<h2>Ton profil et tes preuves</h2>
 <p class="lead">
-  Tout ce qui est écrit ici doit être <strong>vrai et prouvable en entretien</strong>. C'est la
-  matière première que l'Atelier adapte ensuite à chaque offre - rien d'autre ne sera jamais inventé
-  à ta place. Cette page est facultative : l'Atelier fonctionne aussi avec un simple copier-coller
-  de ton CV.
+  Range ici ce que tu peux prouver : tu le retrouveras à chaque candidature. Cette page est
+  facultative, l'Atelier marche aussi avec un simple copier-coller de ton CV.
 </p>
 
 @switch (state()) {
   @case ('loading') {
-    <p class="hint">Chargement depuis ta base locale...</p>
+    <p class="hint">Lecture de ton profil...</p>
   }
   @case ('error') {
     <p class="notice notice-err">{{ loadError() }}</p>
@@ -18,8 +15,8 @@
   @case ('ready') {
     <!-- ============================================= Profil maître -->
     <section class="card profile-card">
-      <h3>Profil maître</h3>
-      <p class="sub">Les champs essentiels, rien de plus. Ils coiffent tes exports PDF.</p>
+      <h3>Profil</h3>
+      <p class="sub">Les informations essentielles, rien de plus.</p>
 
       <div class="field-grid">
         <label>
@@ -64,10 +61,7 @@
         </label>
         <div class="full">
           <div class="label-row">
-            <span class="field-label"
-              >Ton CV complet (la comparaison avec l'offre et le mode copilote s'en servent
-              automatiquement)</span
-            >
+            <span class="field-label">Ton CV complet, repris dans l'Atelier</span>
             <button
               type="button"
               class="btn-import"
@@ -75,7 +69,7 @@
               [disabled]="importingCv()"
               (click)="cvImportFile.click()"
             >
-              {{ importingCv() ? 'Lecture...' : '📄 Importer un fichier' }}
+              {{ importingCv() ? 'Lecture...' : 'Importer un PDF' }}
             </button>
             <input
               #cvImportFile
@@ -123,8 +117,7 @@
           }
         </div>
         <p class="sub">
-          Expériences, compétences, projets... Coche « prouvable » quand une preuve l'appuie : c'est
-          ce que le matching et l'adaptation utiliseront en priorité.
+          Expériences, compétences, projets... Coche « prouvable » quand une preuve l'appuie.
         </p>
 
         @if (!factFormOpen()) {
@@ -151,9 +144,11 @@
             <div class="form-row">
               <label>
                 Type
-                <select #ft [value]="factType()" (change)="onFactTypeChange(ft.value)">
+                <select #ft (change)="onFactTypeChange(ft.value)">
                   @for (t of factTypes; track t.value) {
-                    <option [value]="t.value">{{ t.label }}</option>
+                    <option [value]="t.value" [selected]="t.value === factType()">
+                      {{ t.label }}
+                    </option>
                   }
                 </select>
               </label>
@@ -277,9 +272,11 @@
             <div class="form-row">
               <label>
                 Type
-                <select #pt [value]="proofType()" (change)="onProofTypeChange(pt.value)">
+                <select #pt (change)="onProofTypeChange(pt.value)">
                   @for (t of proofTypes; track t.value) {
-                    <option [value]="t.value">{{ t.label }}</option>
+                    <option [value]="t.value" [selected]="t.value === proofType()">
+                      {{ t.label }}
+                    </option>
                   }
                 </select>
               </label>
@@ -359,9 +356,9 @@
             }
             <div class="item-foot">
               @if (proof.file_name) {
-                <a class="btn-link" [href]="fileUrl(proof)" target="_blank" rel="noopener">
-                  📎 {{ attachedName(proof) }}
-                </a>
+                <button type="button" class="btn-link" (click)="downloadFile(proof)">
+                  {{ attachedName(proof) }}
+                </button>
               }
               <span class="spacer"></span>
               <label class="btn-link attach">

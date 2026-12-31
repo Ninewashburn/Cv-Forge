@@ -1,19 +1,44 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, distinctUntilChanged, EMPTY, of, switchMap } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  EMPTY,
+  forkJoin,
+  of,
+  switchMap,
+} from 'rxjs';
 
+import { environment } from '../../../../environments/environment';
 import { LlmService } from '../../../core/api';
 import { describeError } from '../../../core/api/errors';
-import { fail, LlmConfig, MatchingResult, Notice, ok, PromptKind } from '../../../core/models';
-import { buildHighlightSegments } from '../text-highlight';
+import {
+  CvBlock,
+  CvRemark,
+  fail,
+  LlmConfig,
+  MatchingResult,
+  Notice,
+  ok,
+  PromptKind,
+} from '../../../core/models';
+import { CvSheet } from '../../../shared/cv-sheet/cv-sheet';
+import { asWritten, buildHighlightSegments } from '../text-highlight';
 import { WizardStore } from '../wizard-store';
+
+/** Sur téléphone, une vue à la fois ; sur grand écran, les trois côte à côte. */
+type View = 'texte' | 'apercu' | 'conseils';
 
 interface PromptIntent {
   readonly kind: PromptKind;
@@ -21,9 +46,11 @@ interface PromptIntent {
   readonly hint: string;
 }
 
-/** Étape 3 : adaptation contrôlée - édition manuelle + mode copilote (4 intentions). */
+/** Étape 3 : écrire, voir le CV se mettre en page, lire les conseils. Aide de
+ *  l'IA de l'utilisateur en option (4 intentions), jamais nécessaire. */
 @Component({
   selector: 'cvforge-adaptation',
+  imports: [CvSheet],
   templateUrl: './adaptation.html',
   styleUrl: './adaptation.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,8 +68,19 @@ export class AdaptationStep {
   protected readonly copyNotice = signal<Notice | null>(null);
   protected readonly kind = signal<PromptKind>('adapter');
 
-  /** Position de scroll du textarea, répercutée sur l'overlay de surlignage. */
-  protected readonly scrollTop = signal(0);
+  protected readonly blocks = signal<readonly CvBlock[]>([]);
+  protected readonly remarks = signal<readonly CvRemark[]>([]);
+
+  protected readonly views: readonly { id: View; label: string }[] = [
+    { id: 'texte', label: 'Texte' },
+    { id: 'apercu', label: 'Aperçu' },
+    { id: 'conseils', label: 'Conseils' },
+  ];
+  protected readonly activeView = signal<View>('texte');
+  protected readonly showOriginal = signal(false);
+
+  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('adapted');
+  private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
 
   /** Mots-clés de l'offre déjà couverts par le texte courant (matching live). */
   private readonly coveredKeywords = computed(() =>
@@ -55,6 +93,9 @@ export class AdaptationStep {
     buildHighlightSegments(this.store.adaptedText(), this.coveredKeywords()),
   );
 
+  /** Édition navigateur : pas de clé API, elle serait stockée dans le navigateur. */
+  protected readonly inBrowser = environment.inBrowser;
+
   // --- Niveau clé API (niveau 2) -----------------------------------------
   protected readonly llmConfig = signal<LlmConfig | null>(null);
   protected readonly llmConfigError = signal(false);
@@ -66,10 +107,10 @@ export class AdaptationStep {
   protected readonly apiNotice = signal<Notice | null>(null);
 
   protected readonly intents: readonly PromptIntent[] = [
-    { kind: 'adapter', label: 'Adapter', hint: "Reformuler le CV pour l'offre (défaut)" },
-    { kind: 'auditer', label: 'Auditer', hint: 'Critique de recruteur - ne réécrit rien' },
-    { kind: 'muscler', label: 'Muscler', hint: "Verbes d'action, sans inventer de chiffres" },
-    { kind: 'accrocher', label: 'Accrocher', hint: 'Accroche 3 lignes, que du vérifiable' },
+    { kind: 'adapter', label: 'Adapter', hint: "Reformuler pour l'offre" },
+    { kind: 'auditer', label: 'Auditer', hint: 'Un avis de recruteur' },
+    { kind: 'muscler', label: 'Muscler', hint: 'Des phrases plus directes' },
+    { kind: 'accrocher', label: 'Accrocher', hint: 'Trois lignes pour le haut du CV' },
   ];
 
   constructor() {
@@ -82,7 +123,10 @@ export class AdaptationStep {
         distinctUntilChanged(),
         switchMap((text) => {
           if (!text.trim()) return of(null);
-          return this.store.liveMatch(text).pipe(
+          return forkJoin({
+            match: this.store.liveMatch(text),
+            preview: this.store.preview(text),
+          }).pipe(
             catchError(() => {
               this.liveError.set(true);
               return EMPTY;
@@ -93,10 +137,21 @@ export class AdaptationStep {
       )
       .subscribe((result) => {
         this.liveError.set(false);
-        this.live.set(result);
+        this.live.set(result?.match ?? null);
+        this.blocks.set(result?.preview.blocks ?? []);
+        this.remarks.set(result?.preview.remarks ?? []);
       });
 
-    this.reloadLlmConfig();
+    // Le fond suit le texte APRÈS son affichage : écrire en bas du CV fait
+    // défiler le champ avant que le fond n'ait grandi, et le décalait.
+    afterRenderEffect(() => {
+      this.highlightSegments();
+      const editor = this.editor()?.nativeElement;
+      const backdrop = this.backdrop()?.nativeElement;
+      if (editor && backdrop) backdrop.scrollTop = editor.scrollTop;
+    });
+
+    if (!this.inBrowser) this.reloadLlmConfig();
   }
 
   private reloadLlmConfig(): void {
@@ -196,11 +251,11 @@ export class AdaptationStep {
         next: (result) => {
           this.promptText.set(result.prompt);
           this.promptBusy.set(false);
-          this.copyNotice.set(ok('Prompt prêt ci-dessous - copie-le, puis colle-le dans ton IA.'));
+          this.copyNotice.set(ok('Consigne prête : copie-la, puis colle-la dans ton IA.'));
         },
         error: (err: unknown) => {
           this.copyNotice.set(
-            fail(describeError(err, "Le prompt n'a pas pu être préparé. Réessaie.")),
+            fail(describeError(err, "La consigne n'a pas pu être préparée. Réessaie.")),
           );
           this.promptBusy.set(false);
         },
@@ -210,14 +265,16 @@ export class AdaptationStep {
   protected async copyPrompt(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.promptText());
-      this.copyNotice.set(ok('Copié - colle-le dans ton IA (Ctrl + V).'));
+      this.copyNotice.set(ok('Copié. Colle-la maintenant dans ton IA.'));
     } catch {
       this.copyNotice.set(
-        fail(
-          'Copie automatique impossible - sélectionne le texte ci-dessous et copie-le (Ctrl + C).',
-        ),
+        fail('Copie automatique impossible : sélectionne le texte ci-dessous et copie-le.'),
       );
     }
+  }
+
+  protected label(keyword: string): string {
+    return asWritten(keyword, this.store.offerText());
   }
 
   protected resetAdapted(): void {

@@ -9,7 +9,7 @@ import { WizardStore } from './wizard-store';
 
 /**
  * Atelier (parcours guidé) - le core loop V1 complet :
- * Sources > Analyse > Adaptation > Avant/Après > Export PDF + micro-suivi.
+ * Offre et CV > Comparaison > Adaptation > Avant/Après > PDF et suivi.
  */
 @Component({
   selector: 'cvforge-wizard',
@@ -26,11 +26,11 @@ export class Wizard {
   protected readonly lockNote = signal('');
 
   protected readonly steps = [
-    { n: 1, label: 'Sources' },
-    { n: 2, label: 'Analyse' },
+    { n: 1, label: 'Offre et CV' },
+    { n: 2, label: 'Comparaison' },
     { n: 3, label: 'Adaptation' },
     { n: 4, label: 'Avant / Après' },
-    { n: 5, label: 'Export' },
+    { n: 5, label: 'PDF' },
   ] as const;
 
   protected locked(n: number): boolean {
@@ -45,10 +45,10 @@ export class Wizard {
     if (reason === null) this.store.goTo(n);
   }
 
-  /** Filet à la fermeture de l'onglet : le parcours vit en mémoire tant que
-   *  rien n'est exporté - le navigateur demande confirmation avant de fermer. */
+  /** Le brouillon s'enregistre tout seul : on ne retient l'onglet que si la
+   *  dernière frappe n'est pas encore enregistrée. */
   protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.store.hasUnsavedWork()) event.preventDefault();
+    if (this.store.draftPending()) event.preventDefault();
   }
 
   protected restart(): void {

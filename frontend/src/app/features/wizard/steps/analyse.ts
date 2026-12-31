@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
+import { asWritten } from '../text-highlight';
 import { AnalysedKeyword, WizardStore } from '../wizard-store';
 
 /** Étape 2 : état des lieux - matching mots-clés (sans IA), tri à 3 cases + double score. */
@@ -18,9 +19,17 @@ export class AnalyseStep {
   protected readonly nowhere = computed(() => this.byBucket('none'));
 
   protected verdict(score: number): string {
-    if (score >= 75) return "Bonne couverture - l'adaptation servira surtout à prioriser.";
-    if (score >= 50) return 'Couverture partielle - vérifie les manquants un par un.';
-    return 'Couverture faible - cette offre est-elle vraiment la bonne cible ?';
+    if (score >= 75) return "Bonne couverture : l'adaptation servira surtout à mettre en avant.";
+    if (score >= 50) return 'Couverture partielle : regarde les absents un par un.';
+    return 'Couverture faible : cette offre est-elle vraiment pour toi ?';
+  }
+
+  protected label(k: AnalysedKeyword): string {
+    return asWritten(k.keyword, this.store.offerText());
+  }
+
+  protected cited(k: AnalysedKeyword): string {
+    return `Cité ${k.frequency} fois dans l'annonce`;
   }
 
   private byBucket(bucket: AnalysedKeyword['bucket']): AnalysedKeyword[] {

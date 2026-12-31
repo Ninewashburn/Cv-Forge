@@ -37,8 +37,8 @@ export class ProofService {
     return this.http.put<Proof>(`${this.base}/${id}/file`, form);
   }
 
-  /** URL de la pièce jointe (téléchargement direct par le navigateur). */
-  fileUrl(id: string): string {
-    return `${this.base}/${id}/file`;
+  /** Contenu de la pièce jointe, reçu comme un fichier. */
+  file(id: string): Observable<Blob> {
+    return this.http.get(`${this.base}/${id}/file`, { responseType: 'blob' });
   }
 }

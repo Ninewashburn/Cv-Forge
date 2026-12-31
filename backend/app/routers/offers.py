@@ -111,7 +111,9 @@ def create_variant(
     """Avec ``adapted_text`` : variante portant l'adaptation validée du wizard.
     Sans corps : génération tracée depuis les faits (chaque phrase sourcée)."""
     if data is not None and data.adapted_text and data.adapted_text.strip():
-        variant = variant_service.create_manual_variant(session, offer_id, data.adapted_text)
+        variant = variant_service.create_manual_variant(
+            session, offer_id, data.adapted_text, data.additions
+        )
     else:
         variant = variant_service.generate_variant(session, offer_id)
     return CvVariantRead.model_validate(variant)

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { addedSegments, diffStats, diffText, lcsDiff, paneSegments, tokensOf } from './diff';
+import { additionsToConfirm, diffStats, diffText, lcsDiff, paneSegments, tokensOf } from './diff';
 
 /** Le Diff Viewer est l'organe qui garantit que rien ne s'exporte sans
  *  confirmation : un passage ajouté qui n'apparaîtrait pas dans
- *  `addedSegments` casserait la promesse sans que rien ne plante. */
+ *  `additionsToConfirm` casserait la promesse sans que rien ne plante. */
+const claims = (before: string, after: string): string[] =>
+  additionsToConfirm(before, after).map((a) => a.text);
+
 describe('tokensOf', () => {
   it('découpe sur les espaces et garde les sauts de ligne comme tokens', () => {
     expect(tokensOf('a b\nc')).toEqual(['a', 'b', '\n', 'c']);
@@ -52,25 +55,29 @@ describe('diffText', () => {
     const ops = diffText(text, text);
     expect(ops.every((op) => op.kind === 'same')).toBe(true);
     expect(diffStats(ops)).toEqual({ added: 0, removed: 0 });
-    expect(addedSegments(ops)).toEqual([]);
+    expect(claims(text, text)).toEqual([]);
   });
 
   it('repère un mot ajouté au milieu d une ligne', () => {
     const ops = diffText('API REST en Spring Boot', 'API REST sécurisée en Spring Boot');
-    expect(addedSegments(ops)).toEqual(['sécurisée']);
+    expect(
+      additionsToConfirm('API REST en Spring Boot', 'API REST sécurisée en Spring Boot'),
+    ).toEqual([{ text: 'sécurisée', before: 'API REST', after: 'en Spring Boot' }]);
     expect(diffStats(ops)).toEqual({ added: 1, removed: 0 });
   });
 
   it('sépare les ajouts par ligne, pour une confirmation par passage', () => {
-    const ops = diffText('Titre\n- a', 'Titre\n- a\n- Docker en production\n- Kubernetes');
-    expect(addedSegments(ops)).toEqual(['- Docker en production', '- Kubernetes']);
+    expect(claims('Titre\n- a', 'Titre\n- a\n- Docker en production\n- Kubernetes')).toEqual([
+      'Docker en production',
+      'Kubernetes',
+    ]);
   });
 
   it('ne compte pas un simple reflow de paragraphe comme un ajout', () => {
     const before = 'Je développe des\napplications web';
     const after = 'Je développe des applications web';
     const ops = diffText(before, after);
-    expect(addedSegments(ops)).toEqual([]);
+    expect(claims(before, after)).toEqual([]);
     expect(diffStats(ops)).toEqual({ added: 0, removed: 0 });
   });
 
@@ -92,7 +99,7 @@ describe('diffText', () => {
 
   it('gère les textes vides sans planter', () => {
     expect(diffText('', '')).toEqual([]);
-    expect(addedSegments(diffText('', 'Nouveau'))).toEqual(['Nouveau']);
+    expect(claims('', 'Nouveau')).toEqual(['Nouveau']);
     expect(diffStats(diffText('Ancien', ''))).toEqual({ added: 0, removed: 1 });
   });
 
@@ -116,7 +123,25 @@ describe('diffText', () => {
       ...lines.slice(1201),
     ].join('\n');
     const ops = diffText(before, after);
-    expect(addedSegments(ops)).toEqual(['certifiée']);
+    expect(claims(before, after)).toEqual(['certifiée']);
     expect(diffStats(ops)).toEqual({ added: 1, removed: 0 });
+  });
+});
+
+describe('additionsToConfirm', () => {
+  const before = 'Dev - Alpha\n- API REST Java\n- Tests unitaires\n\nDev - Beta\n- Sites web';
+
+  it('ne demande rien pour des puces réordonnées sous le même intitulé', () => {
+    const after = 'Dev - Alpha\n- Tests unitaires\n- API REST Java\n\nDev - Beta\n- Sites web';
+    expect(claims(before, after)).toEqual([]);
+  });
+
+  it('fait confirmer une réalisation déplacée chez un autre employeur', () => {
+    const after = 'Dev - Alpha\n- Tests unitaires\n\nDev - Beta\n- Sites web\n- API REST Java';
+    expect(claims(before, after)).toEqual(['API REST Java']);
+  });
+
+  it('ne fait jamais confirmer un signe tout seul', () => {
+    expect(claims('Java PHP', '- Java , PHP')).toEqual([]);
   });
 });

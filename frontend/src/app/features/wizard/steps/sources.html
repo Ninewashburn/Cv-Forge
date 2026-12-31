@@ -1,26 +1,20 @@
-<h2>L'offre d'un côté, ton CV de l'autre</h2>
+<h2>L'annonce et ton CV</h2>
 <p class="lead">
-  Colle le texte tel quel. Ton CV est la seule matière première autorisée : rien ne sera inventé à
-  partir d'ailleurs.
-</p>
-<p class="howto">
-  Comment faire : sur le site de l'annonce, sélectionne le texte avec la souris, copie-le
-  (Ctrl&nbsp;+&nbsp;C), puis colle-le dans la case (Ctrl&nbsp;+&nbsp;V). Tu peux aussi importer un
-  fichier PDF avec le bouton « Importer un fichier ».
+  Copie-colle les deux textes, ou importe des PDF. CVForge ne travaille qu'avec ce que tu lui
+  donnes.
 </p>
 
 <div class="sources">
-  <div class="card">
+  <div class="source">
     <div class="label-row">
-      <label for="offre">Offre d'emploi</label>
+      <label for="offre">L'offre d'emploi</label>
       <button
         type="button"
-        class="btn-import"
-        title="PDF ou fichier texte (.txt) - lu sur ta machine, rien ne sort"
+        class="btn-link"
         [disabled]="importing() !== null"
         (click)="offreFile.click()"
       >
-        {{ importing() === 'offer' ? 'Lecture...' : '📄 Importer un fichier' }}
+        {{ importing() === 'offer' ? 'Lecture...' : 'Importer un PDF' }}
       </button>
       <input
         #offreFile
@@ -35,21 +29,20 @@
       #offre
       [value]="store.offerText()"
       (input)="store.offerText.set(offre.value)"
-      placeholder="Colle ici le texte complet de l'offre d'emploi..."
+      placeholder="Colle ici toute l'annonce : missions, profil recherché..."
     ></textarea>
   </div>
 
-  <div class="card">
+  <div class="source">
     <div class="label-row">
-      <label for="cv">Ton CV - source de vérité</label>
+      <label for="cv">Ton CV actuel</label>
       <button
         type="button"
-        class="btn-import"
-        title="PDF ou fichier texte (.txt) - lu sur ta machine, rien ne sort"
+        class="btn-link"
         [disabled]="importing() !== null"
         (click)="cvFile.click()"
       >
-        {{ importing() === 'cv' ? 'Lecture...' : '📄 Importer un fichier' }}
+        {{ importing() === 'cv' ? 'Lecture...' : 'Importer un PDF' }}
       </button>
       <input
         #cvFile
@@ -64,7 +57,7 @@
       #cv
       [value]="store.cvText()"
       (input)="store.cvText.set(cv.value)"
-      placeholder="Colle ici le contenu de ton CV..."
+      placeholder="Colle ici le texte de ton CV..."
     ></textarea>
   </div>
 </div>
@@ -73,52 +66,7 @@
   <p class="notice notice-err">{{ importError() }}</p>
 }
 
-<details class="reveal">
-  <summary>Profil LinkedIn - optionnel, pour repérer ce qui manque</summary>
-  <div class="reveal-body">
-    <p class="li-tip">
-      Colle le texte de ton profil LinkedIn - ou importe directement le PDF obtenu via « Plus >
-      Enregistrer au format PDF » sur ton profil. Il n'est <strong>jamais exporté</strong> : il sert
-      seulement à révéler ce que ton CV oublie - c'est toi qui décides quoi ajouter.
-    </p>
-    <div class="label-row li-import-row">
-      <button
-        type="button"
-        class="btn-import"
-        title="PDF ou fichier texte (.txt) - lu sur ta machine, rien ne sort"
-        [disabled]="importing() !== null"
-        (click)="linkedinFile.click()"
-      >
-        {{ importing() === 'linkedin' ? 'Lecture...' : '📄 Importer un fichier' }}
-      </button>
-      <input
-        #linkedinFile
-        type="file"
-        accept=".pdf,.txt,.md,application/pdf,text/plain"
-        hidden
-        (change)="onImportFile('linkedin', linkedinFile)"
-      />
-    </div>
-    <textarea
-      #linkedin
-      [value]="store.linkedinText()"
-      (input)="store.linkedinText.set(linkedin.value)"
-      placeholder="Colle ici le texte de ton profil LinkedIn (optionnel)..."
-    ></textarea>
-  </div>
-</details>
-
-<div class="row samples">
-  <span class="hint">Tu veux juste essayer ? Charge un exemple :</span>
-  <button type="button" class="btn-link" (click)="store.loadSample('dev')">
-    Exemple - informatique
-  </button>
-  <button type="button" class="btn-link" (click)="store.loadSample('gestion')">
-    Exemple - gestion
-  </button>
-</div>
-
-<div class="row footer-row">
+<div class="step-actions">
   <span class="hint readiness" [class.ready]="store.canAnalyse()">{{ readiness() }}</span>
   <span class="spacer"></span>
   <button
@@ -134,34 +82,78 @@
   <p class="notice notice-err">{{ store.error() }}</p>
 }
 
-<details class="reveal faq-trust">
-  <summary>Où vont mes données ? - réponses rapides</summary>
-  <div class="reveal-body">
-    <dl class="faq">
-      <dt>Où vont mes données ?</dt>
-      <dd>
-        Nulle part. CVForge tourne entièrement sur ton ordinateur et y enregistre tes données -
-        aucun serveur distant, pas de compte, pas de collecte. Si tu utilises ton propre ChatGPT ou
-        Claude, c'est toi qui y colles ton texte, en le sachant : CVForge, lui, n'envoie jamais
-        rien.
-      </dd>
-      <dt>Dois-je installer quelque chose ?</dt>
-      <dd>
-        Non. CVForge est une application locale : un seul fichier à lancer, pas de compte, pas
-        d'abonnement, rien à configurer. Tu peux même l'emporter sur une clé USB.
-      </dd>
-      <dt>Est-ce que ça écrit mon CV à ma place ?</dt>
-      <dd>
-        Non, et c'est volontaire. CVForge repère ce qui manque et met en évidence ce qui change,
-        mais rien n'est ajouté sans ta décision. Tu ne mets sur ton CV que ce que tu peux prouver en
-        entretien.
-      </dd>
-      <dt>Comment je garde mon travail ?</dt>
-      <dd>
-        Automatiquement : chaque étape est enregistrée sur ton ordinateur. Rien ne dépend d'un
-        service extérieur qui pourrait fermer. Depuis l'Accueil, tu peux aussi enregistrer une
-        sauvegarde complète dans un fichier.
-      </dd>
-    </dl>
-  </div>
-</details>
+<div class="folds">
+  <details class="fold">
+    <summary>Ajouter mon profil LinkedIn (facultatif)</summary>
+    <div class="fold-body">
+      <p class="sub">
+        Il sert à repérer ce que ton CV oublie, et n'est jamais mélangé à ton CV. Sur ton profil
+        LinkedIn, choisis « Plus », puis « Enregistrer au format PDF ».
+      </p>
+      <button
+        type="button"
+        class="btn-link"
+        [disabled]="importing() !== null"
+        (click)="linkedinFile.click()"
+      >
+        {{ importing() === 'linkedin' ? 'Lecture...' : 'Importer un PDF' }}
+      </button>
+      <input
+        #linkedinFile
+        type="file"
+        accept=".pdf,.txt,.md,application/pdf,text/plain"
+        hidden
+        (change)="onImportFile('linkedin', linkedinFile)"
+      />
+      <textarea
+        #linkedin
+        class="linkedin"
+        [value]="store.linkedinText()"
+        (input)="store.linkedinText.set(linkedin.value)"
+        aria-label="Texte du profil LinkedIn"
+        placeholder="Ou colle ici le texte de ton profil..."
+      ></textarea>
+    </div>
+  </details>
+
+  <details class="fold">
+    <summary>Où vont mes données ?</summary>
+    <div class="fold-body">
+      <dl class="faq">
+        <dt>Est-ce que mon CV part sur internet ?</dt>
+        <dd>
+          @if (inBrowser) {
+            Non. La page se télécharge une fois, puis tout le calcul se fait sur ton appareil. Pas
+            de compte, pas de collecte.
+          } @else {
+            Non. CVForge tourne sur ton ordinateur et y enregistre tes données. Pas de compte, pas
+            de collecte. Tu peux même l'emporter sur une clé USB.
+          }
+          Si tu utilises ton ChatGPT ou ton Claude, c'est toi qui y colles ton texte.
+        </dd>
+        <dt>Est-ce que ça écrit mon CV à ma place ?</dt>
+        <dd>
+          Non, et c'est volontaire. CVForge repère ce qui manque et montre ce qui change. Tu ne mets
+          sur ton CV que ce que tu peux défendre en entretien.
+        </dd>
+        <dt>Comment je garde mon travail ?</dt>
+        <dd>
+          @if (inBrowser) {
+            Il s'enregistre tout seul dans ce navigateur, sur cet appareil seulement. Effacer les
+            données de navigation l'efface aussi : fais régulièrement une sauvegarde depuis
+            l'accueil.
+          } @else {
+            Il s'enregistre tout seul sur ton ordinateur. Depuis l'accueil, tu peux aussi faire une
+            sauvegarde complète dans un fichier.
+          }
+        </dd>
+      </dl>
+    </div>
+  </details>
+</div>
+
+<p class="samples">
+  <span class="hint">Juste pour essayer :</span>
+  <button type="button" class="btn-link" (click)="loadSample('dev')">Exemple informatique</button>
+  <button type="button" class="btn-link" (click)="loadSample('gestion')">Exemple gestion</button>
+</p>
