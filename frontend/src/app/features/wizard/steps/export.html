@@ -49,12 +49,13 @@
       >
       <select
         #statusSelect
-        [value]="application.status"
         (change)="onStatusChange(statusSelect)"
         aria-label="Où en est cette candidature ?"
       >
         @for (status of statuses; track status.value) {
-          <option [value]="status.value">{{ status.label }}</option>
+          <option [value]="status.value" [selected]="status.value === application.status">
+            {{ status.label }}
+          </option>
         }
       </select>
     </div>

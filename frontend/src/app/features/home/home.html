@@ -65,12 +65,13 @@
         <span class="app-title">{{ t.title }}</span>
         <select
           #sel
-          [value]="t.application.status"
           (change)="onStatusChange(t, sel)"
           [attr.aria-label]="'Où en est la candidature ' + t.title + ' ?'"
         >
           @for (status of statuses; track status.value) {
-            <option [value]="status.value">{{ status.label }}</option>
+            <option [value]="status.value" [selected]="status.value === t.application.status">
+              {{ status.label }}
+            </option>
           }
         </select>
       </div>

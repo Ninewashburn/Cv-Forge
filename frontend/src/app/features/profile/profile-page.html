@@ -151,9 +151,11 @@
             <div class="form-row">
               <label>
                 Type
-                <select #ft [value]="factType()" (change)="onFactTypeChange(ft.value)">
+                <select #ft (change)="onFactTypeChange(ft.value)">
                   @for (t of factTypes; track t.value) {
-                    <option [value]="t.value">{{ t.label }}</option>
+                    <option [value]="t.value" [selected]="t.value === factType()">
+                      {{ t.label }}
+                    </option>
                   }
                 </select>
               </label>
@@ -277,9 +279,11 @@
             <div class="form-row">
               <label>
                 Type
-                <select #pt [value]="proofType()" (change)="onProofTypeChange(pt.value)">
+                <select #pt (change)="onProofTypeChange(pt.value)">
                   @for (t of proofTypes; track t.value) {
-                    <option [value]="t.value">{{ t.label }}</option>
+                    <option [value]="t.value" [selected]="t.value === proofType()">
+                      {{ t.label }}
+                    </option>
                   }
                 </select>
               </label>
