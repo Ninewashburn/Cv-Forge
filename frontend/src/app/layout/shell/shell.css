@@ -97,22 +97,14 @@
 .site-footer {
   border-top: 1px solid var(--line);
   padding-block: 20px 28px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 28px;
   font-size: 14.5px;
   color: var(--muted);
 }
 .site-footer p {
   margin: 0;
 }
-.site-footer p:first-child {
-  flex: 1 1 100%;
-}
-.site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
+.site-footer p + p {
+  margin-top: 6px;
 }
 .site-footer a {
   color: var(--ink);

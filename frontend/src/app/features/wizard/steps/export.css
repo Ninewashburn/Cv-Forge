@@ -38,22 +38,6 @@
   font-weight: 600;
   margin-bottom: 14px;
 }
-.author {
-  margin-top: 32px;
-  border-left: 3px solid var(--ember);
-  padding-left: 16px;
-}
-.author p {
-  margin: 0 0 10px;
-}
-.links {
-  display: grid;
-  gap: 10px;
-}
-.links a {
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
 @media (max-width: 860px) {
   .final {
     grid-template-columns: 1fr;

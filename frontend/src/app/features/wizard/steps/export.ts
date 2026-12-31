@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY } from 'rxjs';
 
-import { AUTHOR } from '../../../core/author';
 import { APPLICATION_STATUSES, CvBlock } from '../../../core/models';
 import { CvSheet } from '../../../shared/cv-sheet/cv-sheet';
 import { WizardStore } from '../wizard-store';
@@ -19,7 +18,6 @@ export class ExportStep {
   protected readonly store = inject(WizardStore);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly author = AUTHOR;
   protected readonly statuses = APPLICATION_STATUSES;
   protected readonly blocks = signal<readonly CvBlock[]>([]);
 
