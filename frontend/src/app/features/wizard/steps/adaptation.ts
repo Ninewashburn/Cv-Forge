@@ -9,6 +9,7 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, EMPTY, of, switchMap } from 'rxjs';
 
+import { environment } from '../../../../environments/environment';
 import { LlmService } from '../../../core/api';
 import { describeError } from '../../../core/api/errors';
 import { fail, LlmConfig, MatchingResult, Notice, ok, PromptKind } from '../../../core/models';
@@ -55,6 +56,9 @@ export class AdaptationStep {
     buildHighlightSegments(this.store.adaptedText(), this.coveredKeywords()),
   );
 
+  /** Édition navigateur : pas de clé API, elle serait stockée dans le navigateur. */
+  protected readonly inBrowser = environment.inBrowser;
+
   // --- Niveau clé API (niveau 2) -----------------------------------------
   protected readonly llmConfig = signal<LlmConfig | null>(null);
   protected readonly llmConfigError = signal(false);
@@ -96,7 +100,7 @@ export class AdaptationStep {
         this.live.set(result);
       });
 
-    this.reloadLlmConfig();
+    if (!this.inBrowser) this.reloadLlmConfig();
   }
 
   private reloadLlmConfig(): void {

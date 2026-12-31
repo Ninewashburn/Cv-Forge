@@ -147,8 +147,13 @@
       </dd>
       <dt>Dois-je installer quelque chose ?</dt>
       <dd>
-        Non. CVForge est une application locale : un seul fichier à lancer, pas de compte, pas
-        d'abonnement, rien à configurer. Tu peux même l'emporter sur une clé USB.
+        @if (inBrowser) {
+          Non. CVForge fonctionne dans cette page, sans compte et sans abonnement. La page est
+          téléchargée une fois, puis tout le calcul se fait sur ton appareil.
+        } @else {
+          Non. CVForge est une application locale : un seul fichier à lancer, pas de compte, pas
+          d'abonnement, rien à configurer. Tu peux même l'emporter sur une clé USB.
+        }
       </dd>
       <dt>Est-ce que ça écrit mon CV à ma place ?</dt>
       <dd>
@@ -158,9 +163,15 @@
       </dd>
       <dt>Comment je garde mon travail ?</dt>
       <dd>
-        Automatiquement : chaque étape est enregistrée sur ton ordinateur. Rien ne dépend d'un
-        service extérieur qui pourrait fermer. Depuis l'Accueil, tu peux aussi enregistrer une
-        sauvegarde complète dans un fichier.
+        @if (inBrowser) {
+          Automatiquement, dans ce navigateur et sur cet appareil seulement. Effacer les données de
+          navigation efface aussi ton travail : depuis l'Accueil, enregistre régulièrement une
+          sauvegarde complète dans un fichier.
+        } @else {
+          Automatiquement : chaque étape est enregistrée sur ton ordinateur. Rien ne dépend d'un
+          service extérieur qui pourrait fermer. Depuis l'Accueil, tu peux aussi enregistrer une
+          sauvegarde complète dans un fichier.
+        }
       </dd>
     </dl>
   </div>

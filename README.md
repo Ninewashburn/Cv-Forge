@@ -71,6 +71,23 @@ python build_portable.py     # construit l'interface au besoin, puis gèle avec 
 # -> backend/dist/CVForge.exe
 ```
 
+### Édition navigateur (site statique, aucun serveur)
+
+La même application, backend Python compris, tourne entièrement dans l'onglet grâce à
+[Pyodide](https://pyodide.org) (Python en WebAssembly). Les données restent dans le navigateur
+(IndexedDB) ; la sauvegarde ZIP passe d'un appareil à l'autre.
+
+```bash
+cd frontend && npm install
+cd ../backend
+python build_web.py          # -> frontend/dist/cvforge-web/browser/ (environ 21 Mo)
+npx http-server ../frontend/dist/cvforge-web/browser -o
+```
+
+Le dossier obtenu se dépose tel quel sur GitHub Pages, Vercel ou tout hébergement statique, en
+HTTPS (obligatoire hors `localhost`). Différences avec l'exe : pas de clé API (elle serait stockée
+dans le navigateur, le mode copilote suffit), un seul onglet à la fois.
+
 ### Pour développer
 
 Pré-requis : **Python 3.12+** et **Node.js 20+** (sans Node, l'application démarre en mode API

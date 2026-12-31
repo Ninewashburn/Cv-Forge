@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
 import { ApplicationService, BackupService, OfferService, ProfileService } from '../../core/api';
 import { describeError } from '../../core/api/errors';
 import { downloadBlob } from '../../core/download';
@@ -39,6 +40,7 @@ export class Home {
   private readonly backup = inject(BackupService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly inBrowser = environment.inBrowser;
   readonly state = signal<ConnectionState>('loading');
   readonly profile = signal<MasterProfile | null>(null);
   protected readonly loadError = signal('');

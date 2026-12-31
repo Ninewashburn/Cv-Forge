@@ -11,7 +11,12 @@
     <span class="dot"></span>
     @switch (state()) {
       @case ('loading') {
-        <span>Démarrage...</span>
+        <span>
+          Démarrage...
+          @if (inBrowser) {
+            (quelques secondes, davantage à la première visite)
+          }
+        </span>
       }
       @case ('connected') {
         <span>CVForge est prêt - tes données sont sur ton ordinateur.</span>
@@ -90,6 +95,12 @@
     Enregistre tout dans un fichier ZIP (profil, preuves, candidatures) pour le garder en lieu sûr
     ou le transférer sur un autre ordinateur. Rien n'est envoyé où que ce soit.
   </p>
+  @if (inBrowser) {
+    <p class="sub">
+      <strong>Tes données vivent uniquement dans ce navigateur.</strong> Si tu effaces ses données
+      de navigation, ou si tu changes d'appareil, seule cette sauvegarde permet de les retrouver.
+    </p>
+  }
   <div class="backup-row">
     <button type="button" class="btn btn-ghost" [disabled]="exporting()" (click)="exportBackup()">
       {{ exporting() ? 'Préparation...' : '⬇ Enregistrer une sauvegarde (ZIP)' }}

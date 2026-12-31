@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { environment } from '../../../../environments/environment';
 import { ExtractService } from '../../../core/api';
 import { describeError } from '../../../core/api/errors';
 import { WizardStore } from '../wizard-store';
@@ -29,6 +30,8 @@ export class SourcesStep {
   protected readonly store = inject(WizardStore);
   private readonly extractService = inject(ExtractService);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly inBrowser = environment.inBrowser;
 
   /** Zone en cours de lecture de fichier (null = aucune). */
   protected readonly importing = signal<ImportTarget | null>(null);

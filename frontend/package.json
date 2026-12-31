@@ -5,6 +5,7 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
+    "build:web": "ng build --configuration web",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "lint:tells": "node scripts/check-tells.mjs",

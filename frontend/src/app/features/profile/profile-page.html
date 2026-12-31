@@ -363,9 +363,9 @@
             }
             <div class="item-foot">
               @if (proof.file_name) {
-                <a class="btn-link" [href]="fileUrl(proof)" target="_blank" rel="noopener">
+                <button type="button" class="btn-link" (click)="downloadFile(proof)">
                   📎 {{ attachedName(proof) }}
-                </a>
+                </button>
               }
               <span class="spacer"></span>
               <label class="btn-link attach">

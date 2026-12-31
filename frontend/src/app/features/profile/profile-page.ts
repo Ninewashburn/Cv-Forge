@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ExtractService, FactService, ProfileService, ProofService } from '../../core/api';
 import { describeError } from '../../core/api/errors';
+import { downloadBlob } from '../../core/download';
 import { Fact, FactType, fail, Notice, ok, Proof, ProofType } from '../../core/models';
 
 type PageState = 'loading' | 'ready' | 'error';
@@ -334,8 +335,18 @@ export class ProfilePage {
     return this.factById().get(factId)?.title ?? '(fait supprimé)';
   }
 
-  protected fileUrl(proof: Proof): string {
-    return this.proofService.fileUrl(proof.id);
+  protected downloadFile(proof: Proof): void {
+    this.proofHint.set(null);
+    this.proofService
+      .file(proof.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => downloadBlob(blob, this.attachedName(proof)),
+        error: (err: unknown) =>
+          this.proofHint.set(
+            fail(describeError(err, "La pièce jointe n'a pas pu être ouverte. Réessaie.")),
+          ),
+      });
   }
 
   protected attachedName(proof: Proof): string {
