@@ -28,15 +28,17 @@ Un parcours guidé en cinq étapes :
 2. **Analyse** — matching par mots-clés, **sans IA** : ce que ton CV couvre, ce que LinkedIn
    révèle, ce qui manque vraiment. Double score CV / potentiel.
 3. **Adaptation** — trois niveaux, tous optionnels au-delà du premier :
-   - **Manuelle** : édition côte à côte, score recalculé en direct à chaque pause de frappe.
+   - **Manuelle** : aperçu du CV mis en page, score et relecture (clichés, chiffres sans source,
+     niveaux en %) recalculés à chaque pause de frappe, sans IA.
    - **Copilote** (recommandé) : CVForge prépare un prompt verrouillé anti-hallucination, tu le
      colles dans *ton* ChatGPT ou Claude, tu rapportes la réponse. Zéro clé, zéro coût.
    - **Clé API** (avancé) : appel direct à Anthropic avec ta clé — consentement explicite qui
      affiche exactement ce qui part. La clé est stockée localement côté application, jamais
      exposée au navigateur, jamais incluse dans les backups.
 4. **Avant / Après** — chaque passage ajouté doit être confirmé « vrai et prouvable » ; tant que
-   tout n'est pas validé, l'export reste verrouillé.
-5. **Export & suivi** — PDF prêt à envoyer + micro-suivi de candidature (envoyée ? réponse ?
+   tout n'est pas validé, l'export reste verrouillé. Chaque ajout peut être relié à une preuve,
+   écrite sur place ou choisie dans la banque.
+5. **Export & suivi** — bilan des ajouts prouvés et non prouvés, PDF mis en page prêt à envoyer + micro-suivi de candidature (envoyée ? réponse ?
    entretien ?) en trois clics.
 
 À côté du parcours : un **profil maître** et une **banque de preuves** (faits reliés à leurs
@@ -73,20 +75,27 @@ python build_portable.py     # construit l'interface au besoin, puis gèle avec 
 
 ### Édition navigateur (site statique, aucun serveur)
 
+En ligne : <https://renaudmeynadier.com/projects/cvforge-lite/>
+
 La même application, backend Python compris, tourne entièrement dans l'onglet grâce à
 [Pyodide](https://pyodide.org) (Python en WebAssembly). Les données restent dans le navigateur
-(IndexedDB) ; la sauvegarde ZIP passe d'un appareil à l'autre.
+(IndexedDB) ; la sauvegarde ZIP passe d'un appareil à l'autre, et vers la version locale. Après la
+première visite, elle s'installe et fonctionne hors ligne.
 
 ```bash
 cd frontend && npm install
 cd ../backend
-python build_web.py          # -> frontend/dist/cvforge-web/browser/ (environ 21 Mo)
+python build_web.py          # -> frontend/dist/cvforge-web/browser/ (environ 25 Mo)
 npx http-server ../frontend/dist/cvforge-web/browser -o
 ```
 
 Le dossier obtenu se dépose tel quel sur GitHub Pages, Vercel ou tout hébergement statique, en
 HTTPS (obligatoire hors `localhost`). Différences avec l'exe : pas de clé API (elle serait stockée
 dans le navigateur, le mode copilote suffit), un seul onglet à la fois.
+
+Le trajet d'une requête : Angular (`HttpClient`) > `browser-engine.interceptor.ts` >
+`engine.worker.ts` (Pyodide, dans un worker) > `web_bridge.py` > les mêmes routes FastAPI > SQLite,
+recopiée dans IndexedDB avant de répondre.
 
 ### Pour développer
 
@@ -116,7 +125,7 @@ npm install && npm start
 
 Dans `~/.cvforge/` (une base SQLite + les pièces jointes de preuves), sous ton contrôle total :
 
-- **Exporter** : bouton « Exporter mes données (ZIP) » sur l'accueil — base + fichiers, complet.
+- **Exporter** : bouton « Enregistrer une sauvegarde » sur l'accueil — base + fichiers, complet.
 - **Restaurer** : le même ZIP, sur n'importe quelle machine.
 - Ta clé API n'est **jamais** incluse dans ces archives, ni écrasée par une restauration.
 
@@ -132,11 +141,11 @@ douloureuse.
 
 ```bash
 # backend (venv activé)
-pytest                    # 97 tests
+pytest                    # 120 tests
 ruff check app tests
 
 # frontend
-npm test                  # 53 tests Vitest : Avant/Après (diff), surlignage, filets d'erreur, parcours
+npm test                  # 71 tests Vitest : Avant/Après (diff), surlignage, filets d'erreur, parcours
 npm run lint
 npm run lint:tells        # garde anti-tells IA (frontend, prototypes, backend)
 npx prettier --check src
@@ -149,7 +158,7 @@ une fois par clone : `node frontend/scripts/setup-hooks.mjs` (pose `core.hooksPa
 ## Statut & feuille de route
 
 **V1 fonctionnelle** : le parcours complet (offre → analyse → adaptation → Avant/Après → PDF →
-suivi) marche de bout en bout, avec 97 tests backend et 53 tests frontend. Elle n'a pas encore été éprouvée par de
+suivi) marche de bout en bout, avec 120 tests backend et 71 tests frontend. Elle n'a pas encore été éprouvée par de
 vrais testeurs — les retours sont bienvenus via les issues.
 
 Feuille de route détaillée : [`docs/roadmap/ROADMAP.md`](docs/roadmap/ROADMAP.md) — V1.5 : exe

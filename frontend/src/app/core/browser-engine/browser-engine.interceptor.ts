@@ -27,7 +27,11 @@ export class BrowserEngine {
       name: document.baseURI,
     });
     this.worker.onmessage = ({ data }: MessageEvent<EngineResponse>) => {
-      this.status.preparing.set(false);
+      if (this.status.preparing()) {
+        this.status.preparing.set(false);
+        // Après le démarrage seulement, pour ne pas lui disputer la connexion.
+        void navigator.serviceWorker?.register('sw.js').catch(() => undefined);
+      }
       this.pending.get(data.id)?.(data);
       this.pending.delete(data.id);
     };

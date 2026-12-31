@@ -34,7 +34,7 @@ import {
   PromptKind,
 } from '../../../core/models';
 import { CvSheet } from '../../../shared/cv-sheet/cv-sheet';
-import { buildHighlightSegments } from '../text-highlight';
+import { asWritten, buildHighlightSegments } from '../text-highlight';
 import { WizardStore } from '../wizard-store';
 
 /** Sur téléphone, une vue à la fois ; sur grand écran, les trois côte à côte. */
@@ -271,6 +271,10 @@ export class AdaptationStep {
         fail('Copie automatique impossible : sélectionne le texte ci-dessous et copie-le.'),
       );
     }
+  }
+
+  protected label(keyword: string): string {
+    return asWritten(keyword, this.store.offerText());
   }
 
   protected resetAdapted(): void {

@@ -4,7 +4,7 @@
 
 **Corollaire :** la V1 embarque son propre instrument de mesure (micro-tracking). Sans mesure, le statement est un slogan.
 
-**Dernière mise à jour :** 2026-09-05
+**Dernière mise à jour :** 2026-12-31
 **Statut :** V0 tranché — prêt pour Claude Code (voir CLAUDE.md)
 **Maquettes :** les schémas d'interface = vision cible (North Star, V3+). Le périmètre de build reste la section V1, exclusivement.
 
@@ -141,7 +141,7 @@ Dashboard · suivi complet · préparation entretien · app mobile · extension 
   - Parsabilité du PDF : texte extractible, structure simple, pas de colonnes piégeuses
   - Couverture des mots-clés critiques de l'offre
   - ❌ Pas de simulation Taleo/Workday — ne jamais promettre ce qu'on ne fait pas
-- [ ] **CV Linter — la règle des 6P** *(Préparation, Préparation, Préparation : Postulat Par Preuve)* — détection automatique des anti-patterns, sans IA :
+- [x] **CV Linter — la règle des 6P** *(livré 2026-12-31 : `cv_review.py`, conseils affichés pendant l'adaptation, ni note ni jauge)* *(Préparation, Préparation, Préparation : Postulat Par Preuve)* — détection automatique des anti-patterns, sans IA :
   - Barres/pourcentages de compétences (« Angular 80% » = 80% de quoi ?)
   - Clichés de motivation non prouvés (« passionné par… ») → suggérer une preuve d'intérêt à la place
   - Adjectifs creux en rafale (dynamique, motivé, rigoureux…) sans fait chiffré à proximité
@@ -154,7 +154,7 @@ Dashboard · suivi complet · préparation entretien · app mobile · extension 
   - **Livré (2026-09-05)** : stemmer léger dans `keyword_engine.py` (miroir exact côté TS pour le surlignage live). Un seul suffixe dérivationnel retiré parmi `-ement / -ation / -ateur / -eur / -er / -e`, uniquement s'il reste un radical d'au moins 5 lettres, plus l'alternance y/i (déploy-/déploi-) et les pluriels en -x. Familles réunies : déploiement / déployer / déployé, configuration / configurer, administrateur / administration, utilisateur / utiliser, analyse / analyser. **Volontairement absents** : `-tion` seul (gestion > ges), `-ant` (important / importer), `-ir`, `-ité`, `-ique` - le sur-matching reste l'ennemi. Tests de familles ET de non-collision (forme / formation, geste / gestion) des deux côtés.
 - [ ] **« Exporter mon retour d'expérience » — mesurer sans télémétrie** *(ajout 2026-09-05)* — la V1 promet de mesurer le MVP statement, mais zéro télémétrie + SQLite local = aucun canal de collecte ; demander le ZIP de sauvegarde à un testeur, c'est lui demander son CV entier. Proposition : un bouton qui produit un **fichier anonyme** (scores avant/après, temps passé par étape, niveau d'IA utilisé, réponses du micro-suivi) **sans aucun contenu de CV ni d'offre**, que le testeur relit à l'écran avant de l'envoyer lui-même par mail. Rien ne part tout seul, il voit exactement quoi. Cohérent avec « CVForge n'envoie jamais rien » et rend le MVP statement mesurable au lieu de rester un slogan.
 - [ ] **Niveau clé API — fournisseurs supplémentaires** (OpenAI…) *(ajout 2026-07-11 ; V1 = Anthropic uniquement, un seul SDK embarqué)* — même contrat que le niveau livré : prompt système anti-hallucination imposé, consentement explicite, proposition validée dans l'Avant/Après.
-- [ ] **Versioning CV** — revenir à une version antérieure
+- [x] **Versioning CV** *(livré 2026-12-31 pour les CV envoyés)* — chaque envoi garde sa version exacte et ses preuves, consultables et téléchargeables depuis l'accueil. Reste à faire : rouvrir une ancienne version dans l'Atelier.
 - [ ] **Parsing structuré des PDF LinkedIn** *(l'extraction **brute** est couverte dès V1 par le bouton « Importer un fichier » — voir V1)* — reste en V1.5 uniquement la **structuration robuste** si l'extraction brute ne suffit pas : reconnaissance des sections LinkedIn (Expérience, Compétences…), formats multilingues, sections déplacées → parsing **tolérant** + fallback « colle le texte à la main ». Même contrat : source de révélation, **jamais d'auto-fusion**, validation par l'Avant/Après. **Statut : non garanti** — à confirmer selon l'usage réel. Pas d'appel réseau : l'utilisateur fournit le fichier.
 - [ ] **Anonymisation / caviardage avant copilote** *(d'après un conseil RH — Philippe : « anonymise ton CV avant de l'envoyer à l'IA »)* — bouton **« Anonymiser »** qui masque, **avant** la génération du prompt copilote : nom, prénom, email, téléphone, adresse, liens personnels → remplacés par des marqueurs neutres (`[NOM]`, `[EMAIL]`…), réversibles en local. **Le CV réel n'est jamais modifié** ; seul le texte *envoyé* à l'IA est caviardé. Sert directement la confidentialité (cœur local-first), pas un gadget : il renforce preuve + contrôle. **Statut : V1.5+**.
 - [ ] **Audit de sécurité avant déploiement — VICE** *(ajout 2026-07-05 ; github.com/Webba-Creative-Technologies/vice, MIT, npm `vice-security`)*
@@ -171,6 +171,11 @@ Dashboard · suivi complet · préparation entretien · app mobile · extension 
     - **Console noire supprimée (build fenêtré, 2026-08-12)** : première tentative = masquage à chaud (`ctypes ShowWindow`), **inefficace sur Windows 11** (Windows Terminal ne répond pas comme l'ancien `conhost`) - confirmé par retour test réel (double-clic → la console restait). Solution retenue : geler l'exe en **mode fenêtré** (`console=False`) → aucune console créée. Compromis gérés : (1) les erreurs de démarrage passent par une **boite de dialogue Windows** (`MessageBoxW`) au lieu de la console ; (2) en repli navigateur, une boite « ferme pour arreter » joue le rôle de bouton d'arrêt ; (3) `sys.stdout/stderr` garantis non-`None` avant uvicorn (sinon plantage en mode fenêtré). Le chemin `CVFORGE_NO_BROWSER` reste un `uvicorn.run` bloquant classique.
     - **Vérifié** : build OK (40 Mo), serveur gelé démarre + migrations Alembic + SPA/API servies en headless ; fenêtre native confirmée à l'écran par l'utilisateur (2026-08-12). **Reste à valider par l'utilisateur** : disparition de la console au **double-clic** (mode fenêtré), repli navigateur (`CVFORGE_NO_WINDOW=1`), et test sur machine vierge (WebView2 présent par défaut sur Windows 11 ; à confirmer sur Windows 10 plus ancien, sinon repli navigateur).
   - **Validation externe de la contrainte sync** : Dolphin PC et Dolphin Android sont deux installations **non synchronisées** — exactement le mur de l'app mobile CVForge (V3, dépend de la sync). Rien à changer, juste une confirmation de l'ordre déjà acté (sync d'abord, mobile ensuite).
+
+- [x] **Édition navigateur** *(ajout et livraison 2026-12-31)* — le même code, backend Python compris, servi en fichiers statiques et utilisable hors ligne. Remplace CVForge Lite sur le portfolio. Une seule base de code, deux livraisons (exe et site) ; la sauvegarde ZIP passe de l'une à l'autre.
+- [x] **PDF mis en page, alphabets étendus** *(2026-12-31)* — police embarquée : « Łukasz » n'est plus abîmé. Une lettre que la police ne connaît pas bloque l'export avec une explication, jamais un « ? » silencieux.
+- [x] **Brouillon automatique** *(2026-12-31)* — indispensable sur téléphone : passer dans l'application ChatGPT peut fermer la page.
+- [ ] **Compte facultatif pour l'édition navigateur** *(proposition 2026-12-31, à trancher)* — envoi automatique de la sauvegarde ZIP, chiffrée dans le navigateur avant de partir. L'application reste complète sans compte. Anticipe la sync cloud de la V3 ; suppose de revoir les textes « pas de compte » et les obligations RGPD.
 
 ### Stratégie de diffusion (le pendant du packaging)
 

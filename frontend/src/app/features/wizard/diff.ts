@@ -179,20 +179,70 @@ export function paneSegments(ops: DiffOp[], side: 'left' | 'right'): PaneSegment
   return segments;
 }
 
-/** Passages ajoutés consécutifs - à confirmer « vrai et prouvable » un par un. */
-export function addedSegments(ops: DiffOp[]): string[] {
-  const segments: string[] = [];
-  let current: string[] = [];
-  for (const op of ops) {
-    if (op.kind === 'added' && op.token !== NEWLINE) {
-      current.push(op.token);
-    } else if (current.length > 0) {
-      segments.push(current.join(' '));
-      current = [];
-    }
+/** Passage ajouté, avec les mots inchangés qui l'entourent sur sa ligne. */
+export interface Addition {
+  readonly text: string;
+  readonly before: string;
+  readonly after: string;
+}
+
+const BULLET_RE = /^\s*[-*\u2022]\s*/;
+
+/** Chaque puce avec l'intitulé sous lequel elle se trouve. */
+function bulletsUnderHeading(text: string): Set<string> {
+  const found = new Set<string>();
+  let heading = '';
+  for (const line of linesOf(text)) {
+    if (BULLET_RE.test(line)) found.add(bulletKey(heading, line));
+    else if (line.trim()) heading = line;
   }
-  if (current.length > 0) segments.push(current.join(' '));
-  return segments;
+  return found;
+}
+
+const bulletKey = (heading: string, line: string): string =>
+  `${tokensOf(heading).join(' ')}\n${tokensOf(line).join(' ')}`;
+
+/**
+ * Passages à confirmer « vrai et prouvable » un par un.
+ *
+ * Deux cas ne demandent rien : un signe seul (tiret, virgule), et une puce
+ * remontée ou descendue SOUS LE MÊME INTITULÉ. Déplacée sous un autre employeur,
+ * la même phrase affirme autre chose : elle est à confirmer.
+ */
+export function additionsToConfirm(before: string, after: string): Addition[] {
+  const known = bulletsUnderHeading(before);
+  const additions: Addition[] = [];
+  let line: DiffOp[] = [];
+  let heading = '';
+
+  const join = (ops: DiffOp[]): string => ops.map((op) => op.token).join(' ');
+  const flushLine = (): void => {
+    const full = join(line);
+    const isBullet = BULLET_RE.test(full);
+    const reordered = isBullet && known.has(bulletKey(heading, full));
+    if (!isBullet && full) heading = full;
+
+    for (let start = 0, end = 0; start < line.length && !reordered; start = end) {
+      while (end < line.length && line[end].kind === line[start].kind) end++;
+      const text = join(line.slice(start, end)).replace(BULLET_RE, '');
+      if (line[start].kind === 'added' && /[\p{L}\p{N}]/u.test(text)) {
+        additions.push({
+          text,
+          before: join(line.slice(0, start)).replace(BULLET_RE, ''),
+          after: join(line.slice(end)),
+        });
+      }
+    }
+    line = [];
+  };
+
+  for (const op of diffText(before, after)) {
+    if (op.kind === 'removed') continue;
+    if (op.token === NEWLINE) flushLine();
+    else line.push(op);
+  }
+  flushLine();
+  return additions;
 }
 
 export function diffStats(ops: DiffOp[]): { added: number; removed: number } {

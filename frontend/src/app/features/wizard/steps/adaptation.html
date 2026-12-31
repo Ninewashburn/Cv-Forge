@@ -1,6 +1,6 @@
 <h2>Adapte ton CV</h2>
 <p class="lead">
-  Écris à gauche, la feuille se met à jour. Mets en avant ce que l'annonce demande, avec tes mots et
+  Modifie le texte, l'aperçu se met à jour. Mets en avant ce que l'annonce demande, avec tes mots et
   tes faits.
 </p>
 
@@ -213,10 +213,10 @@
         <h3>{{ m.score }} % des mots importants</h3>
         <div class="track"><span [style.width.%]="m.score"></span></div>
         @if (m.missing.length > 0) {
-          <p class="hint">Encore absents. N'ajoute que ceux que tu peux prouver :</p>
+          <p class="hint">Encore absents. N'ajoute que ceux que tu peux prouver.</p>
           <div class="chips">
             @for (keyword of m.missing; track keyword) {
-              <span class="chip">{{ keyword }}</span>
+              <span class="chip">{{ label(keyword) }}</span>
             }
           </div>
         } @else {
@@ -239,7 +239,7 @@
           <p>{{ remark.message }}</p>
         </div>
       } @empty {
-        <p class="hint">Rien à signaler : pas de cliché, pas de chiffre sans source.</p>
+        <p class="hint">Pas de cliché, pas de chiffre sans source. Rien à signaler.</p>
       }
     </section>
   </aside>

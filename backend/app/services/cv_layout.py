@@ -14,7 +14,9 @@ import unicodedata
 
 from app.schemas.cv import BlockKind, CvBlock
 
-_BULLET = re.compile(r"^\s*(?:[-*\u2022\u00b7\u2013\u2014\u25aa\u25cf\u2023\u2043]|o(?=\s))\s*(?=\S)")
+_BULLET = re.compile(
+    r"^\s*(?:[-*\u2022\u00b7\u2013\u2014\u25aa\u25cf\u2023\u2043]|o(?=\s))\s*(?=\S)"
+)
 _CONTACT = re.compile(
     r"@|https?://|www\.|linkedin\.com|github\.com|(?:\+?\d[\s.\-]?){9,}", re.IGNORECASE
 )

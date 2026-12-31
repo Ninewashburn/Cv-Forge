@@ -36,6 +36,7 @@
             },
             "web": {
               "outputPath": "dist/cvforge-web",
+              "index": { "input": "src/index.web.html", "output": "index.html" },
               "baseHref": "./",
               "outputHashing": "all",
               "fileReplacements": [
@@ -49,7 +50,8 @@
                   "glob": "**/*",
                   "input": "web-engine",
                   "output": "engine"
-                }
+                },
+                { "glob": "**/*", "input": "src/web", "output": "." }
               ]
             }
           },

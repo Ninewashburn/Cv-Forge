@@ -5,11 +5,13 @@
 Résultat : frontend/dist/cvforge-web/browser/, un dossier de fichiers statiques
 à déposer sur n'importe quel hébergement (GitHub Pages, Vercel...). Aucun
 serveur Python nécessaire. Étapes : (1) récupère Pyodide et les bibliothèques,
-(2) embarque le backend, (3) construit l'interface Angular.
+(2) les assemble avec le backend, déjà compilés,
+(3) construit l'interface Angular, (4) prépare l'usage hors ligne.
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import shutil
@@ -23,6 +25,7 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parent
 FRONTEND = BACKEND.parent / "frontend"
 ENGINE = FRONTEND / "web-engine"
+SITE = FRONTEND / "dist" / "cvforge-web" / "browser"
 
 # Versions figées : elles vont ensemble (Pyodide 314 = Python 3.14).
 PYODIDE = "pyodide@314.0.8"
@@ -65,19 +68,17 @@ def _fetch_pyodide(npm: str) -> None:
                 (ENGINE / name).write_bytes(content.read())
 
 
-def _fetch_wheels() -> list[str]:
-    wheels = ENGINE / "wheels"
+def _fetch_wheels(wheels: Path) -> None:
     common = ("--only-binary=:all:", "--python-version", "3.14", "--platform")
     _pip_download(wheels, *common, "any", *PURE_WHEELS)
     _pip_download(wheels, *common, "pyemscripten_2026_0_wasm32", "--implementation", "cp",
                   "--abi", "cp314", *WASM_WHEELS)
-    return sorted(path.name for path in wheels.glob("*.whl"))
 
 
-def _pack_sources() -> None:
-    """backend.zip : l'application, plus MarkupSafe en Python pur (sa version
+def _pack_sources(target: Path) -> None:
+    """Un ZIP : l'application, plus MarkupSafe en Python pur (sa version
     compilée n'existe pas pour le navigateur, le repli officiel suffit)."""
-    with zipfile.ZipFile(ENGINE / "backend.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(target, "w") as archive:
         archive.write(BACKEND / "web_bridge.py", "web_bridge.py")
         archive.write(BACKEND / "alembic.ini", "alembic.ini")
         for folder in ("app", "alembic"):
@@ -95,22 +96,55 @@ def _pack_sources() -> None:
                     archive.writestr(f"markupsafe/{Path(member.name).name}", content.read())
 
 
+def _bundle(node: str) -> None:
+    """Une seule archive pour Python. Son nom porte son empreinte : un visiteur
+    ne mélange jamais une ancienne et une nouvelle version."""
+    with tempfile.TemporaryDirectory() as tmp:
+        sources = Path(tmp) / "sources"
+        sources.mkdir()
+        _fetch_wheels(sources)
+        _pack_sources(sources / "zz-backend.zip")
+        archive = Path(tmp) / "python.zip"
+        _run([node, "web_bundle.mjs", str(ENGINE), str(sources), str(archive)], cwd=BACKEND)
+        name = f"python-{_digest([archive])}.zip"
+        shutil.copy(archive, ENGINE / name)
+    (ENGINE / "manifest.json").write_text(json.dumps({"python": name}), encoding="utf-8")
+
+
+def _digest(paths: list[Path]) -> str:
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def _prepare_offline() -> None:
+    """Donne à sw.js la liste des fichiers à garder pour l'usage hors ligne."""
+    worker = SITE / "sw.js"
+    files = sorted(p for p in SITE.rglob("*") if p.is_file() and p != worker)
+    names = [p.relative_to(SITE).as_posix() for p in files]
+    script = worker.read_text(encoding="utf-8")
+    script = script.replace("__VERSION__", _digest(files))
+    script = script.replace("['__FILES__']", json.dumps(names))
+    worker.write_text(script, encoding="utf-8")
+
+
 def main() -> None:
-    npm = shutil.which("npm")
-    if npm is None:
-        raise SystemExit("npm est introuvable : installe Node.js, puis relance.")
+    npm, node = shutil.which("npm"), shutil.which("node")
+    if npm is None or node is None:
+        raise SystemExit("Node.js est introuvable : installe Node.js, puis relance.")
     if not (FRONTEND / "node_modules").is_dir():
         raise SystemExit(f"Lance d'abord : cd {FRONTEND} && npm install")
 
     shutil.rmtree(ENGINE, ignore_errors=True)
-    (ENGINE / "wheels").mkdir(parents=True)
+    ENGINE.mkdir()
     _fetch_pyodide(npm)
-    wheels = _fetch_wheels()
-    _pack_sources()
-    (ENGINE / "manifest.json").write_text(json.dumps({"wheels": wheels}), encoding="utf-8")
+    _bundle(node)
 
     _run([npm, "run", "build:web"], cwd=FRONTEND)
-    print(f"\nÉdition navigateur prête : {FRONTEND / 'dist' / 'cvforge-web' / 'browser'}")
+    _prepare_offline()
+    print(f"\nÉdition navigateur prête : {SITE}")
 
 
 if __name__ == "__main__":

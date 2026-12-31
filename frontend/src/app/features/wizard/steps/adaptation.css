@@ -125,8 +125,6 @@
 .highlight-backdrop {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  scrollbar-gutter: stable;
   pointer-events: none;
   background: var(--card);
   color: transparent;

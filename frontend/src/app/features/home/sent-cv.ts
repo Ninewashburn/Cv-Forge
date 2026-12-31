@@ -40,9 +40,9 @@ interface SentVersion {
     @for (v of versions(); track v.variant.id) {
       <details [open]="$first">
         <summary>
-          Version du {{ v.variant.created_at | date: 'dd/MM/yyyy à HH:mm' }}
+          Version du {{ v.variant.created_at | date: "dd/MM/yyyy 'à' HH:mm" }}
           @if (v.variant.match_score !== null) {
-            , {{ v.variant.match_score }} % des mots importants
+            <span class="hint">{{ v.variant.match_score }} % des mots importants</span>
           }
         </summary>
         <cvforge-cv-sheet [blocks]="v.blocks" [marks]="v.marks" />

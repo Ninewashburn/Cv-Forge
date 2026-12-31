@@ -33,6 +33,7 @@
     @if (store.exportNotice(); as n) {
       <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
     }
+    <button type="button" class="btn-link" (click)="store.goTo(4)">Revoir ce qui change</button>
 
     @if (store.application(); as application) {
       <div class="next">
@@ -77,8 +78,4 @@
   @if (blocks().length > 0) {
     <cvforge-cv-sheet [blocks]="blocks()" [marks]="store.marks()" />
   }
-</div>
-
-<div class="step-actions">
-  <button type="button" class="btn btn-ghost" (click)="store.goTo(4)">Revoir ce qui change</button>
 </div>

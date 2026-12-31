@@ -40,11 +40,15 @@ textarea:focus {
 
 /* ------------------------------------------------------------- profil */
 .profile-card {
-  margin-bottom: 28px;
+  margin-bottom: 36px;
+}
+.profile-card > .row {
+  margin-top: 16px;
 }
 
 .label-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
@@ -101,9 +105,6 @@ textarea:focus {
   margin-bottom: 16px;
   display: grid;
   gap: 12px;
-}
-.form-card .row {
-  margin-top: 2px;
 }
 .form-row {
   display: flex;

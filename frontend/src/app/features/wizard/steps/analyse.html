@@ -40,7 +40,7 @@
             </h3>
             <div class="chips">
               @for (k of nowhere(); track k.keyword) {
-                <span class="chip" [title]="cited(k)">{{ k.keyword }}</span>
+                <span class="chip" [title]="cited(k)">{{ label(k) }}</span>
               }
             </div>
           </section>
@@ -50,7 +50,7 @@
             <h3>Sur ton LinkedIn, mais pas sur ton CV</h3>
             <div class="chips">
               @for (k of onLinkedin(); track k.keyword) {
-                <span class="chip chip-warn" [title]="cited(k)">{{ k.keyword }}</span>
+                <span class="chip chip-warn" [title]="cited(k)">{{ label(k) }}</span>
               }
             </div>
           </section>
@@ -59,7 +59,7 @@
           <h3>Déjà dans ton CV</h3>
           <div class="chips">
             @for (k of onCv(); track k.keyword) {
-              <span class="chip chip-ok" [title]="cited(k)">{{ k.keyword }}</span>
+              <span class="chip chip-ok" [title]="cited(k)">{{ label(k) }}</span>
             } @empty {
               <span class="hint">Aucun mot de l'annonce ne s'y trouve encore.</span>
             }

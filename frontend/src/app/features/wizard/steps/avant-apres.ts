@@ -12,7 +12,14 @@ import { catchError, EMPTY } from 'rxjs';
 
 import { ProofService } from '../../../core/api';
 import { Proof } from '../../../core/models';
-import { addedSegments, diffStats, diffText, paneSegments, PaneSegment } from '../diff';
+import {
+  Addition,
+  additionsToConfirm,
+  diffStats,
+  diffText,
+  paneSegments,
+  PaneSegment,
+} from '../diff';
 import { LinkedProof, WizardStore } from '../wizard-store';
 
 /**
@@ -37,7 +44,7 @@ export class AvantApresStep {
 
   protected readonly left: PaneSegment[];
   protected readonly right: PaneSegment[];
-  protected readonly additions: string[];
+  protected readonly additions: Addition[];
   protected readonly stats: { added: number; removed: number };
 
   /** Preuves déjà enregistrées, proposées pour chaque ajout. */
@@ -54,9 +61,11 @@ export class AvantApresStep {
     const ops = diffText(this.store.cvText(), this.store.adaptedText());
     this.left = paneSegments(ops, 'left');
     this.right = paneSegments(ops, 'right');
-    this.additions = addedSegments(ops);
+    this.additions = additionsToConfirm(this.store.cvText(), this.store.adaptedText());
     this.stats = diffStats(ops);
-    this.store.additions.set(this.additions);
+    this.store.additions.set(this.additions.map((a) => a.text));
+    // Exemple guidé : une preuve est déjà écrite, il reste à la confirmer.
+    this.comments.set(new Map(this.store.exampleProofs().map((text, index) => [index, text])));
     this.loadBank();
 
     // La porte d'export s'ouvre quand tout est confirmé (passage par

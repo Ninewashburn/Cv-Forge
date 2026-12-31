@@ -6,9 +6,12 @@
 
 @if (additions.length > 0) {
   <ol class="claims">
-    @for (text of additions; track $index) {
+    @for (addition of additions; track $index) {
       <li [class.confirmed]="isConfirmed($index)">
-        <p class="claim">{{ text }}</p>
+        <p class="claim">
+          <span>{{ addition.before }}</span> <mark>{{ addition.text }}</mark>
+          <span>{{ addition.after }}</span>
+        </p>
 
         @if (linkedProof($index); as proof) {
           <p class="linked">
@@ -53,7 +56,7 @@
           class="btn confirm"
           [class.on]="isConfirmed($index)"
           [attr.aria-pressed]="isConfirmed($index)"
-          (click)="confirm($index, text)"
+          (click)="confirm($index, addition.text)"
         >
           {{ isConfirmed($index) ? 'Confirmé' : "C'est vrai, je confirme" }}
         </button>

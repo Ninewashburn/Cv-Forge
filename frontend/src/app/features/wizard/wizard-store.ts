@@ -117,6 +117,8 @@ export class WizardStore {
   /** Passages ajoutés par rapport à l'original, et preuve reliée à chacun. */
   readonly additions = signal<readonly string[]>([]);
   readonly additionProofs = signal<ReadonlyMap<number, LinkedProof>>(new Map());
+  /** Preuves pré-écrites de l'exemple guidé (vide pour un vrai CV). */
+  readonly exampleProofs = signal<readonly string[]>([]);
   readonly provenCount = computed(
     () => this.additions().filter((_, index) => this.additionProofs().has(index)).length,
   );
@@ -194,6 +196,7 @@ export class WizardStore {
     this.error.set(null);
     this.adaptedText.set('');
     this.clearConfirmations();
+    this.exampleProofs.set([]);
     this.exportReady.set(false);
     this.variant.set(null);
     this.application.set(null);
@@ -264,9 +267,7 @@ export class WizardStore {
           this.application.set(application);
           this.exportBusy.set(false);
           this.saveDraft();
-          this.exportNotice.set(
-            ok('PDF téléchargé - tu le trouveras dans ton dossier « Téléchargements ».'),
-          );
+          this.exportNotice.set(ok('PDF téléchargé. Il est dans tes téléchargements.'));
         },
         error: (err: unknown) => {
           const fallback = downloaded ? EXPORT_TRACK_FALLBACK : EXPORT_FALLBACK;
@@ -350,6 +351,7 @@ export class WizardStore {
     this.reset();
     this.loadSample(kind);
     this.adaptedText.set(SAMPLES[kind].adapted);
+    this.exampleProofs.set(SAMPLES[kind].proofs);
     this.analyse();
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildHighlightSegments, normalizeToken, stem } from './text-highlight';
+import { asWritten, buildHighlightSegments, normalizeToken, stem } from './text-highlight';
 
 /** `stem` est le miroir TS de keyword_engine.py : les mêmes familles doivent
  *  se rejoindre ici, sinon le surlignage live ne suit plus le score. */
@@ -64,5 +64,15 @@ describe('buildHighlightSegments', () => {
       .join('');
     // Une ligne fantôme finale est ajoutée pour suivre le scroll du textarea.
     expect(rebuilt).toBe(text + '\n');
+  });
+});
+
+describe('asWritten', () => {
+  it('rend aux mots-clés les accents et majuscules de l annonce', () => {
+    const offer = 'Développeur Fullstack, méthode agile. GitLab CI.';
+    expect(asWritten('developpeur fullstack', offer)).toBe('Développeur Fullstack');
+    expect(asWritten('gitlab', offer)).toBe('GitLab');
+    expect(asWritten('ci', offer)).toBe('CI');
+    expect(asWritten('inconnu', offer)).toBe('inconnu');
   });
 });

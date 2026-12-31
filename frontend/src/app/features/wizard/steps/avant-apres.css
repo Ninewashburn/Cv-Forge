@@ -26,6 +26,15 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.claim span {
+  color: var(--muted);
+  font-weight: 450;
+}
+.claim mark {
+  background: var(--ok-soft);
+  color: inherit;
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
 .proof-row {
   display: grid;
   grid-template-columns: 1.6fr 1fr;

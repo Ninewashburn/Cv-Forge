@@ -27,7 +27,6 @@ interface Pyodide {
     syncfs(fromStorage: boolean, done: (error: unknown) => void): void;
     filesystems: { IDBFS: unknown };
   };
-  loadPackage(urls: string[], options: object): Promise<unknown>;
   unpackArchive(content: ArrayBuffer, format: string, options: object): void;
   runPythonAsync(code: string): Promise<unknown>;
   toPy(value: unknown): unknown;
@@ -80,17 +79,13 @@ async function start(): Promise<Handle> {
   await lockTab();
   try {
     const { loadPyodide } = await import(new URL('pyodide.mjs', base).href);
-    const [manifest, backend] = await Promise.all([
-      fetch(new URL('manifest.json', base)).then((r) => r.json() as Promise<{ wheels: string[] }>),
-      fetch(new URL('backend.zip', base)).then((r) => r.arrayBuffer()),
+    // Le téléchargement des bibliothèques avance pendant que Python démarre.
+    const [interpreter, archive] = await Promise.all([
+      loadPyodide({ indexURL: base.href }) as Promise<Pyodide>,
+      downloadPython(),
     ]);
-    python = (await loadPyodide({ indexURL: base.href })) as Pyodide;
-    await python.loadPackage(
-      manifest.wheels.map((name) => new URL(`wheels/${name}`, base).href),
-      { checkIntegrity: false, messageCallback: () => undefined },
-    );
-    python.FS.mkdirTree('/cvforge');
-    python.unpackArchive(backend, 'zip', { extractDir: '/cvforge' });
+    python = interpreter;
+    python.unpackArchive(archive, 'zip', { extractDir: '/cvforge' });
     python.FS.mkdirTree('/data');
     python.FS.mount(python.FS.filesystems.IDBFS, {}, '/data');
     await syncStorage(true);
@@ -106,6 +101,15 @@ handle
     console.error(error);
     throw new Error(START_FAILED, { cause: error });
   }
+}
+
+/** Bibliothèques et backend, assemblés par backend/build_web.py. */
+async function downloadPython(): Promise<ArrayBuffer> {
+  const manifest = await fetch(new URL('manifest.json', base), { cache: 'no-cache' });
+  const { python: name } = (await manifest.json()) as { python: string };
+  const archive = await fetch(new URL(name, base));
+  if (!archive.ok) throw new Error(`${name} : ${archive.status}`);
+  return archive.arrayBuffer();
 }
 
 /** Réserve CVForge à cet onglet. Attend un peu : lors d'un rechargement,
