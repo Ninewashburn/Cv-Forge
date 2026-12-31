@@ -1,102 +1,87 @@
 @if (analysis(); as a) {
   <h2>Ce que ton CV couvre déjà</h2>
   <p class="lead">
-    Les mots importants de l'offre, et s'ils apparaissent dans ton CV.
-    <span class="nolm">CALCULÉ SANS IA - 100% SUR TON ORDINATEUR</span>
+    Les mots importants de l'annonce, et s'ils apparaissent dans ton CV. Un simple comptage, sans
+    IA.
   </p>
 
-  <div class="card">
-    @if (a.keywords.length === 0) {
-      <p class="notice notice-err">
-        Aucun mot important n'a pu être repéré dans ce texte d'offre. Vérifie que tu as bien collé
-        l'annonce complète (missions, profil recherché), puis relance la comparaison.
-      </p>
-    } @else {
-      <div class="score-board">
-        <div class="score-num">
-          <span>{{ a.scoreCv }}</span
-          ><small>%</small>
+  @if (a.keywords.length === 0) {
+    <p class="notice notice-err">
+      Aucun mot important n'a pu être repéré dans cette annonce. Vérifie que tu l'as collée en
+      entier (missions, profil recherché), puis relance la comparaison.
+    </p>
+  } @else {
+    <div class="card board">
+      <div class="score">
+        <p class="score-num">{{ a.scoreCv }} %</p>
+        <p class="verdict">{{ verdict(a.scoreCv) }}</p>
+        <div
+          class="track"
+          role="img"
+          [attr.aria-label]="'Ton CV couvre ' + a.scoreCv + ' % des mots importants'"
+        >
+          @if (a.scorePotential !== null) {
+            <span class="fill potential" [style.width.%]="a.scorePotential"></span>
+          }
+          <span class="fill" [style.width.%]="a.scoreCv"></span>
         </div>
-        <div class="score-meta">
-          <div class="verdict">{{ verdict(a.scoreCv) }}</div>
-          <div class="score-track">
-            <div class="score-fill" [style.width.%]="a.scoreCv"></div>
-          </div>
-          @if (a.hasLinkedin && a.scorePotential !== null) {
-            <div class="potential">
-              CV seul : <span class="hl">{{ a.scoreCv }}%</span> · CV + ce que tu peux légitimement
-              ajouter depuis LinkedIn :
-              <span class="hl">{{ a.scorePotential }}%</span>
-              <span class="li-note">(potentiel - jamais un score envoyé)</span>
+        @if (a.scorePotential !== null && a.scorePotential > a.scoreCv) {
+          <p class="hint">
+            {{ a.scorePotential }} % avec ce que ton LinkedIn montre et que ton CV oublie.
+          </p>
+        }
+      </div>
+
+      <div class="groups">
+        @if (nowhere().length > 0) {
+          <section>
+            <h3>
+              {{ a.hasLinkedin ? 'Absents de ton CV et de ton LinkedIn' : 'Absents de ton CV' }}
+            </h3>
+            <div class="chips">
+              @for (k of nowhere(); track k.keyword) {
+                <span class="chip" [title]="cited(k)">{{ k.keyword }}</span>
+              }
             </div>
-          }
-        </div>
-      </div>
-
-      <div class="kw-group">
-        <div class="kw-title">✓ DÉJÀ DANS TON CV</div>
-        <div class="chips">
-          @for (k of onCv(); track k.keyword) {
-            <span class="chip chip-ok" [title]="'Cité ' + k.frequency + ' fois dans l\'offre'"
-              >✓ {{ k.keyword }} <span class="f">×{{ k.frequency }}</span></span
-            >
-          } @empty {
-            <span class="hint">Aucun mot de l'offre ne se trouve encore dans ton CV.</span>
-          }
-        </div>
-      </div>
-
-      @if (a.hasLinkedin) {
-        <div class="kw-group">
-          <div class="kw-title">
-            ↗ SUR TON LINKEDIN, PAS ENCORE SUR LE CV - À AJOUTER SI PROUVABLE
-          </div>
+          </section>
+        }
+        @if (onLinkedin().length > 0) {
+          <section>
+            <h3>Sur ton LinkedIn, mais pas sur ton CV</h3>
+            <div class="chips">
+              @for (k of onLinkedin(); track k.keyword) {
+                <span class="chip chip-warn" [title]="cited(k)">{{ k.keyword }}</span>
+              }
+            </div>
+          </section>
+        }
+        <section>
+          <h3>Déjà dans ton CV</h3>
           <div class="chips">
-            @for (k of onLinkedin(); track k.keyword) {
-              <span class="chip chip-li" [title]="'Cité ' + k.frequency + ' fois dans l\'offre'"
-                >↗ {{ k.keyword }} <span class="f">×{{ k.frequency }}</span></span
-              >
+            @for (k of onCv(); track k.keyword) {
+              <span class="chip chip-ok" [title]="cited(k)">{{ k.keyword }}</span>
             } @empty {
-              <span class="hint">Rien de plus à révéler depuis ton LinkedIn.</span>
+              <span class="hint">Aucun mot de l'annonce ne s'y trouve encore.</span>
             }
           </div>
-        </div>
-      }
-
-      <div class="kw-group">
-        <div class="kw-title">
-          {{
-            a.hasLinkedin ? '? ABSENT DU CV ET DE LINKEDIN - NE PAS INVENTER' : '? ABSENT DE TON CV'
-          }}
-        </div>
-        <div class="chips">
-          @for (k of nowhere(); track k.keyword) {
-            <span class="chip chip-none" [title]="'Cité ' + k.frequency + ' fois dans l\'offre'"
-              >? {{ k.keyword }} <span class="f">×{{ k.frequency }}</span></span
-            >
-          } @empty {
-            <span class="hint">Rien ne manque - tout y est.</span>
-          }
-        </div>
+        </section>
       </div>
-
-      <div class="callout">
-        <strong>Manquant ne veut pas dire « à inventer ».</strong> Pour chaque mot absent, pose-toi
-        la question : ai-je une preuve réelle (projet, formation, expérience) ? Si oui, ajoute-la à
-        ton CV. Sinon, ne l'ajoute pas - un entretien le révélerait.
-      </div>
-    }
-
-    <div class="row">
-      <button type="button" class="btn btn-ghost" (click)="store.goTo(1)">
-        < Revoir les textes
-      </button>
-      <span class="spacer"></span>
-      @if (a.keywords.length > 0) {
-        <button type="button" class="btn btn-primary" (click)="store.goTo(3)">
-          Commencer l'adaptation
-        </button>
-      }
     </div>
+
+    @if (nowhere().length + onLinkedin().length > 0) {
+      <p class="callout">
+        <strong>Un mot absent n'est pas un mot à inventer.</strong> As-tu une expérience, un projet
+        ou une formation qui le prouve ? Si oui, ajoute-le. Sinon, laisse-le : l'entretien le
+        révélerait.
+      </p>
+    }
+  }
+
+  <div class="step-actions">
+    <button type="button" class="btn btn-ghost" (click)="store.goTo(1)">Revoir les textes</button>
+    <span class="spacer"></span>
+    @if (a.keywords.length > 0) {
+      <button type="button" class="btn btn-primary" (click)="store.goTo(3)">Adapter mon CV</button>
+    }
   </div>
 }

@@ -9,6 +9,7 @@ import { inject, Injectable } from '@angular/core';
 import { from, Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { AppStatus } from '../app-status';
 import type { EngineRequest, EngineResponse } from './protocol';
 
 /** Dialogue avec le worker : une promesse par requête, retrouvée par son numéro. */
@@ -16,6 +17,7 @@ import type { EngineRequest, EngineResponse } from './protocol';
 export class BrowserEngine {
   private readonly pending = new Map<number, (response: EngineResponse) => void>();
   private readonly worker: Worker;
+  private readonly status = inject(AppStatus);
   private nextId = 0;
 
   constructor() {
@@ -25,6 +27,7 @@ export class BrowserEngine {
       name: document.baseURI,
     });
     this.worker.onmessage = ({ data }: MessageEvent<EngineResponse>) => {
+      this.status.preparing.set(false);
       this.pending.get(data.id)?.(data);
       this.pending.delete(data.id);
     };

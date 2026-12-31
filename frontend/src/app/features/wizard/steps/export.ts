@@ -1,14 +1,16 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY } from 'rxjs';
 
-import { ApplicationStatus } from '../../../core/models';
+import { AUTHOR } from '../../../core/author';
+import { APPLICATION_STATUSES, CvBlock } from '../../../core/models';
+import { CvSheet } from '../../../shared/cv-sheet/cv-sheet';
 import { WizardStore } from '../wizard-store';
 
 /** Étape 5 : export PDF + micro-suivi (réponse ? entretien ? - 3 clics max). */
 @Component({
   selector: 'cvforge-export',
-  imports: [DatePipe],
+  imports: [CvSheet],
   templateUrl: './export.html',
   styleUrl: './export.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,12 +19,20 @@ export class ExportStep {
   protected readonly store = inject(WizardStore);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly statuses: readonly { value: ApplicationStatus; label: string }[] = [
-    { value: 'envoyee', label: 'Envoyée' },
-    { value: 'reponse', label: 'Réponse reçue' },
-    { value: 'entretien', label: 'Entretien obtenu' },
-    { value: 'refus', label: 'Refus' },
-  ];
+  protected readonly author = AUTHOR;
+  protected readonly statuses = APPLICATION_STATUSES;
+  protected readonly blocks = signal<readonly CvBlock[]>([]);
+
+  constructor() {
+    // L'aperçu est un confort : s'il échoue, le téléchargement reste possible.
+    this.store
+      .preview(this.store.adaptedText())
+      .pipe(
+        catchError(() => EMPTY),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ blocks }) => this.blocks.set(blocks));
+  }
 
   /** Changement de statut : la valeur est validée contre la liste (pas de cast),
    *  et en cas d'échec le sélecteur revient à la valeur précédente. */

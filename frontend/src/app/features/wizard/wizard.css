@@ -1,92 +1,77 @@
 :host {
   display: block;
-  padding-top: 20px;
 }
 
-.atelier-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.btn-link {
-  background: none;
-  border: 0;
-  color: var(--muted);
-  font: 600 12px var(--sans);
-  padding: 4px 2px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.btn-link:hover {
-  color: var(--del);
-}
-
+/* Cinq étapes sur une règle graduée : le trait se remplit en avançant. */
 .steps {
   display: flex;
+  align-items: stretch;
   gap: 6px;
-  padding: 16px 0;
-  margin-bottom: 24px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
+  margin-bottom: 30px;
 }
-
 .step {
   flex: 1;
-  min-width: 120px;
+  min-height: 48px;
   background: none;
   border: 0;
-  border-radius: 6px;
-  padding: 8px 10px;
+  border-top: 4px solid var(--line);
+  padding: 8px 4px 6px;
   text-align: left;
   color: var(--muted);
+  font: 600 15px/1.3 var(--sans);
   cursor: pointer;
 }
-
 .step .n {
-  font: 700 10.5px var(--mono);
-  letter-spacing: 0.1em;
-  display: block;
-  margin-bottom: 3px;
+  margin-right: 5px;
 }
-
-.step .t {
-  font: 600 13px var(--sans);
-  display: block;
+.step.done {
+  border-top-color: var(--ink);
+  color: var(--ink);
+}
+.step.current {
+  border-top-color: var(--ember);
+  color: var(--ink);
+  font-weight: 720;
+}
+.step:not([aria-disabled='true'], .current):hover {
+  border-top-color: var(--ember);
+}
+.restart {
+  color: var(--muted);
+  margin-left: 14px;
   white-space: nowrap;
 }
 
-.step.current {
-  background: var(--ink);
-  color: #fff;
-}
-.step.current .n {
-  color: #e8b23a;
-}
-.step.done .n {
-  color: var(--ok);
-}
-.step:not([aria-disabled='true']):not(.current):hover {
-  background: #ecece6;
-}
-.step[aria-disabled='true'] {
-  opacity: 0.45;
-  cursor: help; /* cliquable : le clic explique pourquoi l'etape est fermee */
-}
-
-/* Explication d'une etape fermee, sous la barre d'etapes. */
 .lock-note {
-  margin: -14px 0 20px;
-  font: 600 14px/1.45 var(--sans);
+  margin: -16px 0 22px;
+  font-weight: 600;
   color: var(--warn);
 }
 
-.soon {
-  text-align: center;
-}
-.soon h2 {
-  font: 700 20px var(--serif);
-  margin: 0 0 6px;
+@media (max-width: 760px) {
+  .steps {
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .step {
+    flex: 1 1 0;
+    text-align: center;
+  }
+  .step.current {
+    flex-grow: 3;
+    text-align: left;
+  }
+  .step:not(.current) .t {
+    display: none;
+  }
+  .step:not(.current) .n {
+    margin: 0;
+  }
+  .restart {
+    order: 9;
+    flex: 1 1 100%;
+    margin: 0;
+    text-align: right;
+    padding-block: 2px;
+  }
 }

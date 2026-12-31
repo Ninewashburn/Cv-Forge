@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/com
 import { ErrorHandler, inject, Injectable, signal } from '@angular/core';
 import { catchError, tap, throwError } from 'rxjs';
 
+import { environment } from '../../environments/environment';
 import { describeError, OFFLINE_MESSAGE, UNEXPECTED_MESSAGE, unwrapError } from './api/errors';
 
 /**
@@ -14,6 +15,8 @@ import { describeError, OFFLINE_MESSAGE, UNEXPECTED_MESSAGE, unwrapError } from 
 export class AppStatus {
   readonly offline = signal(false);
   readonly unexpected = signal<string | null>(null);
+  /** Édition navigateur : Python se charge encore dans l'onglet. */
+  readonly preparing = signal(environment.inBrowser);
   readonly offlineMessage = OFFLINE_MESSAGE;
 
   dismissUnexpected(): void {

@@ -9,3 +9,4 @@ export * from './application.model';
 export * from './extract.model';
 export * from './llm.model';
 export * from './notice.model';
+export * from './cv.model';

@@ -4,6 +4,8 @@ export interface Sample {
   offer: string;
   cv: string;
   linkedin: string;
+  /** CV adapté : ce qui change vient du profil LinkedIn, rien d'autre. */
+  adapted: string;
 }
 
 export type SampleKind = 'dev' | 'gestion';
@@ -48,6 +50,21 @@ déploiement continu avec GitLab CI/CD et orchestration des conteneurs sous Kube
 
 Compétences
 Angular · TypeScript · Spring Boot · PostgreSQL · Docker · Kubernetes · GitLab CI/CD · Scrum`,
+    adapted: `Lina Carvalho - Développeuse Fullstack Angular / Spring Boot
+Caen · lina.carvalho@mail.fr · github.com/linacarvalho
+
+EXPÉRIENCE
+Développeuse fullstack - Atelier Numérique (2023-2026)
+- API REST en Spring Boot, base PostgreSQL, conteneurisation Docker
+- Développement d'un dashboard de supervision en Angular et TypeScript
+- Déploiement continu avec GitLab CI/CD, conteneurs sous Kubernetes
+- Tests unitaires (JUnit, Jasmine), revues de code, méthode agile Scrum
+
+Développeuse junior - WebFabrik (2022-2023)
+- Sites e-commerce, intégration responsive, corrections de bugs
+
+FORMATION
+Titre professionnel Concepteur Développeur d'Applications (2022)`,
   },
   gestion: {
     offer: `Assistant administratif et commercial (H/F) - CDI, Rouen
@@ -86,5 +103,18 @@ plannings de tournées.
 
 Compétences
 Facturation · Devis · Relances · Sage · CRM HubSpot · Excel · Tableaux croisés dynamiques · Plannings`,
+    adapted: `Karim Bensaïd - Assistant de gestion
+Rouen · k.bensaid@mail.fr
+
+EXPÉRIENCE
+Assistant de gestion - Transports Lemaire (2021-2026)
+- Facturation clients et fournisseurs, établissement des devis
+- Relances des impayés et suivi des règlements
+- Suivi commercial dans le CRM HubSpot, tableaux croisés dynamiques sous Excel
+- Accueil téléphonique, élaboration des plannings de tournées
+- Saisie comptable dans l'ERP Sage, rapprochements bancaires
+
+FORMATION
+BTS Gestion de la PME (2019)`,
   },
 };

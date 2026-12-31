@@ -1,19 +1,16 @@
 <header class="masthead">
-  <div class="brand">
-    <h1>CV<span class="forge">Forge</span></h1>
-    <div class="bar" aria-hidden="true"></div>
-    <div class="badges">
-      <span class="badge">LOCAL-FIRST</span>
-      <span class="badge">V1 - BÊTA</span>
-    </div>
+  <div class="inner">
+    <a routerLink="/" class="brand">CVForge</a>
+    <nav aria-label="Navigation principale">
+      <a routerLink="/atelier" routerLinkActive="active">Atelier</a>
+      <a routerLink="/profil" routerLinkActive="active">Profil et preuves</a>
+    </nav>
   </div>
-  <nav class="mast-nav" aria-label="Navigation principale">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-      >Accueil</a
-    >
-    <a routerLink="/atelier" routerLinkActive="active">Atelier</a>
-    <a routerLink="/profil" routerLinkActive="active">Profil & Preuves</a>
-  </nav>
+  @if (status.preparing()) {
+    <div class="preparing" role="status">
+      <span>CVForge se prépare sur ton appareil. La première fois, compte quelques secondes.</span>
+    </div>
+  }
 </header>
 
 @if (status.offline()) {
@@ -34,7 +31,15 @@
 </main>
 
 <footer class="site-footer">
-  <span>RIEN N'EST INVENTÉ À TA PLACE</span>
-  <span>RIEN NE SORT DE TON ORDINATEUR SANS TON GESTE</span>
-  <span>AVANT / APRÈS : TOUT EST TRACÉ</span>
+  <p>Rien n'est inventé à ta place. Rien ne quitte ton appareil sans ton geste.</p>
+  <p>
+    CVForge est un projet libre de
+    <a [href]="author.portfolio" target="_blank" rel="noopener">{{ author.name }}</a
+    >, {{ author.job }}.
+  </p>
+  <nav aria-label="Auteur">
+    <a [href]="author.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+    <a [href]="author.source" target="_blank" rel="noopener">Code source</a>
+    <a [href]="author.game" target="_blank" rel="noopener">Orders &amp; Disorder, son jeu</a>
+  </nav>
 </footer>

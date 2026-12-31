@@ -1,123 +1,158 @@
-<p class="eyebrow">CVFORGE - TOUT SE PASSE SUR TON ORDINATEUR</p>
-<h2>Adapter ton CV à une offre, sans jamais rien inventer.</h2>
-<p class="lead">
-  Colle une offre d'emploi et ton CV dans l'Atelier. CVForge te montre ce que ton CV couvre déjà,
-  t'aide à l'adapter (à la main ou avec ton IA habituelle), puis te fait vérifier chaque changement
-  dans un <strong>Avant / Après</strong> avant de créer le PDF. Rien ne part sur internet.
-</p>
-
-<div class="card status-card" [attr.data-state]="state()">
-  <div class="status-line">
-    <span class="dot"></span>
-    @switch (state()) {
-      @case ('loading') {
-        <span>
-          Démarrage...
-          @if (inBrowser) {
-            (quelques secondes, davantage à la première visite)
-          }
-        </span>
-      }
-      @case ('connected') {
-        <span>CVForge est prêt - tes données sont sur ton ordinateur.</span>
-      }
-      @case ('error') {
-        <span class="notice notice-err">{{ loadError() }}</span>
-        <button type="button" class="btn-link" (click)="loadProfile()">Réessayer</button>
-      }
-    }
-  </div>
-
-  @if (profile(); as p) {
-    <dl class="profile-peek">
-      <dt>Ton profil</dt>
-      <dd>
-        {{
-          p.headline ||
-            "(pas encore rempli - c'est facultatif, tu peux le faire dans « Profil & Preuves »)"
-        }}
-      </dd>
-    </dl>
-  }
-</div>
-
-<ol class="howto-steps">
-  <li><strong>Ouvre l'Atelier</strong> et colle l'offre d'emploi et ton CV.</li>
-  <li>
-    <strong>Regarde</strong> ce que ton CV couvre déjà, puis <strong>adapte-le</strong> - seul ou
-    avec ton IA.
-  </li>
-  <li>
-    <strong>Vérifie</strong> chaque changement dans l'Avant / Après, puis
-    <strong>télécharge</strong> le PDF.
-  </li>
-</ol>
-
-<div class="cta-row">
-  <a routerLink="/atelier" class="btn btn-primary">Ouvrir l'Atelier</a>
-  <span class="hint">Environ 5 minutes. Rien ne sort de ton ordinateur.</span>
-</div>
-
 @if (applications().length > 0) {
-  <div class="card apps-card">
-    <h3>Mes candidatures</h3>
-    <p class="sub">
-      Quand tu as des nouvelles, indique-le ici : c'est ce qui permet de voir ce qui marche.
+  <section class="apps" aria-labelledby="apps-title">
+    <h2 id="apps-title">Tes candidatures</h2>
+    <p class="lead">
+      Quand tu as des nouvelles, note-les ici. Chaque CV envoyé reste consultable tel quel.
     </p>
     @for (t of applications(); track t.application.id) {
-      <div class="app-row">
-        <span class="app-meta">{{ t.application.sent_at | date: 'dd/MM/yyyy' }}</span>
-        <span class="app-title">{{ t.title }}</span>
-        <select
-          #sel
-          (change)="onStatusChange(t, sel)"
-          [attr.aria-label]="'Où en est la candidature ' + t.title + ' ?'"
-        >
-          @for (status of statuses; track status.value) {
-            <option [value]="status.value" [selected]="status.value === t.application.status">
-              {{ status.label }}
-            </option>
-          }
-        </select>
-      </div>
+      <article class="app">
+        <div class="app-head">
+          <div class="app-title">
+            <h3>{{ t.title }}</h3>
+            <span class="hint">Envoyée le {{ t.application.sent_at | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          <select
+            #sel
+            (change)="onStatusChange(t, sel)"
+            [attr.aria-label]="'Où en est la candidature ' + t.title + ' ?'"
+          >
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value" [selected]="status.value === t.application.status">
+                {{ status.label }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="row">
+          <button
+            type="button"
+            class="btn-link"
+            [attr.aria-expanded]="openedId() === t.application.id"
+            (click)="toggleSent(t)"
+          >
+            {{ openedId() === t.application.id ? 'Masquer le CV envoyé' : 'Voir le CV envoyé' }}
+          </button>
+          <button type="button" class="btn-link danger" (click)="removeApplication(t)">
+            Retirer
+          </button>
+        </div>
+        @if (openedId() === t.application.id) {
+          <cvforge-sent-cv [application]="t.application" />
+        }
+      </article>
     }
     @if (applicationsNotice(); as n) {
       <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
     }
-  </div>
+  </section>
 } @else if (applicationsNotice(); as n) {
   <p class="notice notice-err">{{ n.text }}</p>
 }
 
-<div class="card backup-card">
-  <h3>Tes données t'appartiennent</h3>
-  <p class="sub">
-    Enregistre tout dans un fichier ZIP (profil, preuves, candidatures) pour le garder en lieu sûr
-    ou le transférer sur un autre ordinateur. Rien n'est envoyé où que ce soit.
-  </p>
+<section class="hero">
+  <div class="pitch">
+    <h2>Adapte ton CV à chaque offre. Sans rien inventer.</h2>
+    <p class="lead">
+      CVForge compare ton CV à l'annonce, te montre ce qui manque, et te demande une preuve pour
+      chaque ligne que tu ajoutes.
+    </p>
+    <div class="row">
+      @if (store.hasUnsavedWork()) {
+        <button type="button" class="btn btn-primary" (click)="resume()">
+          Reprendre ma candidature
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="tryExample()">Voir un exemple</button>
+      } @else {
+        <button type="button" class="btn btn-primary" (click)="tryExample()">
+          Voir un exemple
+        </button>
+        <a routerLink="/atelier" class="btn btn-ghost">Commencer avec mon CV</a>
+      }
+    </div>
+    <p class="hint reassurance">
+      Gratuit, sans compte. Ton CV reste sur cet appareil.
+      @switch (state()) {
+        @case ('connected') {
+          <span class="ready">CVForge est prêt.</span>
+        }
+        @case ('error') {
+          <span class="notice-err">{{ loadError() }}</span>
+          <button type="button" class="btn-link" (click)="loadProfile()">Réessayer</button>
+        }
+      }
+    </p>
+  </div>
+
+  <figure class="showcase">
+    <cvforge-cv-sheet
+      [blocks]="showcase.blocks"
+      [marks]="showcase.marks"
+      [initiallyOpen]="showcase.open"
+    />
+    <figcaption>
+      Les étiquettes te rappellent ce que tu peux prouver. Le recruteur, lui, ne les voit pas.
+    </figcaption>
+  </figure>
+</section>
+
+<section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">Comment ça se passe</h2>
+  <ol>
+    <li>
+      <h3>Compare</h3>
+      <p>Colle l'annonce et ton CV. Tu vois les mots importants que tu couvres, et les autres.</p>
+    </li>
+    <li>
+      <h3>Adapte</h3>
+      <p>
+        Écris toi-même, ou laisse CVForge préparer une consigne stricte pour ton ChatGPT ou ton
+        Claude.
+      </p>
+    </li>
+    <li>
+      <h3>Prouve</h3>
+      <p>
+        Chaque ajout s'affiche. Tu confirmes qu'il est vrai, preuve à l'appui, puis tu télécharges
+        le PDF.
+      </p>
+    </li>
+  </ol>
+</section>
+
+<section class="backup" aria-labelledby="backup-title">
+  <h2 id="backup-title">Tes données t'appartiennent</h2>
   @if (inBrowser) {
-    <p class="sub">
-      <strong>Tes données vivent uniquement dans ce navigateur.</strong> Si tu effaces ses données
-      de navigation, ou si tu changes d'appareil, seule cette sauvegarde permet de les retrouver.
+    <p class="lead">
+      Elles sont dans ce navigateur, et nulle part ailleurs. Si tu effaces tes données de navigation
+      ou changes d'appareil, seule une sauvegarde permet de les retrouver.
+    </p>
+  } @else {
+    <p class="lead">
+      Enregistre tout dans un fichier (profil, preuves, candidatures) pour le garder en lieu sûr ou
+      le transférer sur un autre ordinateur.
     </p>
   }
-  <div class="backup-row">
-    <button type="button" class="btn btn-ghost" [disabled]="exporting()" (click)="exportBackup()">
-      {{ exporting() ? 'Préparation...' : '⬇ Enregistrer une sauvegarde (ZIP)' }}
+  <div class="row">
+    <button
+      type="button"
+      class="btn btn-ghost"
+      [disabled]="exporting() || state() !== 'connected'"
+      (click)="exportBackup()"
+    >
+      {{ exporting() ? 'Préparation...' : 'Enregistrer une sauvegarde' }}
     </button>
-    <label class="btn btn-ghost restore-label">
-      {{ restoring() ? 'Restauration...' : '⬆ Restaurer une sauvegarde' }}
+    <label class="btn btn-ghost restore-label" [class.disabled]="restoring()">
+      {{ restoring() ? 'Restauration...' : 'Restaurer une sauvegarde' }}
       <input
-        #restoreInput
+        #restoreFile
         type="file"
         accept=".zip,application/zip"
         [disabled]="restoring()"
-        (change)="onRestoreFile(restoreInput)"
-        hidden
+        (change)="onRestoreFile(restoreFile)"
       />
     </label>
   </div>
   @if (backupNotice(); as n) {
     <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
   }
-</div>
+</section>

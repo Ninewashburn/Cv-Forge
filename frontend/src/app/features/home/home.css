@@ -1,170 +1,127 @@
-/* Page de lecture : elle se limite elle-même (le shell, lui, est fluide). */
 :host {
   display: block;
-  padding-top: 26px;
-  max-width: 1012px;
+  max-width: 1120px;
   margin-inline: auto;
 }
-
-h2 {
-  font: 700 26px/1.25 var(--serif);
-  margin: 0 0 12px;
-  max-width: 720px;
-}
-.lead {
-  color: var(--muted);
-  font-size: 15px;
-  margin: 0 0 24px;
-  max-width: 680px;
+section + section {
+  margin-top: 64px;
 }
 
-.status-card {
-  max-width: 680px;
-}
-
-.status-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-.status-line code {
-  font: 12.5px var(--mono);
-  background: #f4f4f0;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--muted);
-  flex-shrink: 0;
-}
-.status-card[data-state='loading'] .dot {
-  background: var(--warn);
-}
-.status-card[data-state='connected'] .dot {
-  background: var(--ok);
-}
-.status-card[data-state='error'] .dot {
-  background: var(--del);
-}
-
-.profile-peek {
+/* ---------------------------------------------------------------- ouverture */
+.hero {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  margin: 16px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 13.5px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: 56px;
+  align-items: center;
+  padding-top: 12px;
 }
-.profile-peek dt {
-  color: var(--muted);
+.pitch h2 {
+  font-size: clamp(33px, 4.3vw, 54px);
+  font-weight: 780;
+  font-stretch: 114%;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  margin-bottom: 18px;
+}
+.pitch .lead {
+  font-size: 18.5px;
+  margin-bottom: 26px;
+}
+.reassurance {
+  margin: 18px 0 0;
+}
+.ready {
+  color: var(--ok);
   font-weight: 600;
 }
-.profile-peek dd {
+.showcase {
   margin: 0;
+  padding-right: 14px; /* place des étiquettes qui dépassent de la feuille */
 }
-.profile-peek code {
-  font: 12px var(--mono);
+.showcase figcaption {
+  margin-top: 16px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
-.cta-row {
+/* ------------------------------------------------------------------- étapes */
+.how ol {
+  counter-reset: step;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+.how li {
+  counter-increment: step;
+  border-top: 3px solid var(--ink);
+  padding-top: 14px;
+}
+.how h3::before {
+  content: counter(step) '. ';
+}
+.how p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------- candidatures */
+.app {
+  background: var(--card);
+  border-radius: 6px;
+  padding: 16px 20px 10px;
+  margin-bottom: 10px;
+}
+.app-head {
   display: flex;
-  align-items: center;
   gap: 16px;
-  margin-top: 24px;
-  flex-wrap: wrap;
-}
-
-.backup-card {
-  max-width: 680px;
-  margin-top: 20px;
-}
-.backup-card h3 {
-  font: 700 16px var(--serif);
-  margin: 0 0 4px;
-}
-.backup-card .sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.backup-row {
-  display: flex;
-  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
-}
-.restore-label {
-  cursor: pointer;
-}
-
-/* Trois gestes, dits en clair - le parcours tient en une phrase par etape. */
-.howto-steps {
-  max-width: 680px;
-  margin: 20px 0 0;
-  padding-left: 22px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-.howto-steps li {
-  margin-bottom: 6px;
-}
-
-/* Micro-suivi : toutes les candidatures exportees, statut modifiable ici. */
-.apps-card {
-  max-width: 680px;
-  margin-top: 20px;
-}
-.apps-card h3 {
-  font: 700 16px var(--serif);
-  margin: 0 0 4px;
-}
-.apps-card .sub {
-  font-size: 13.5px;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.app-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--line);
-  padding: 10px 0;
-}
-.app-meta {
-  font: 12.5px var(--mono);
-  color: var(--muted);
 }
 .app-title {
-  flex: 1;
-  min-width: 160px;
-  font: 600 14px var(--sans);
+  flex: 1 1 240px;
 }
-.app-row select {
-  font: 600 13.5px var(--sans);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 7px 10px;
-  background: #fafaf7;
+.app-title h3 {
+  margin: 0;
+}
+.app .row {
+  gap: 22px;
 }
 
-.status-line .btn-link,
-.backup-card .btn-link {
-  background: none;
-  border: 0;
-  color: var(--ember);
-  font: 600 13.5px var(--sans);
-  text-decoration: underline;
-  cursor: pointer;
-  padding: 0;
+/* ---------------------------------------------------------------- sauvegarde */
+.restore-label {
+  position: relative;
 }
-.card .notice {
-  margin: 12px 0 0;
+.restore-label input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.restore-label:focus-within {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+.restore-label.disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-top: 0;
+  }
+  .how ol {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  section + section {
+    margin-top: 48px;
+  }
+  .showcase {
+    padding-right: 6px;
+  }
 }

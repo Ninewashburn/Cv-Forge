@@ -1,15 +1,12 @@
-<p class="eyebrow">SOURCE DE VÉRITÉ</p>
-<h2>Ton profil maître & ta banque de preuves</h2>
+<h2>Ton profil et tes preuves</h2>
 <p class="lead">
-  Tout ce qui est écrit ici doit être <strong>vrai et prouvable en entretien</strong>. C'est la
-  matière première que l'Atelier adapte ensuite à chaque offre - rien d'autre ne sera jamais inventé
-  à ta place. Cette page est facultative : l'Atelier fonctionne aussi avec un simple copier-coller
-  de ton CV.
+  Range ici ce que tu peux prouver : tu le retrouveras à chaque candidature. Cette page est
+  facultative, l'Atelier marche aussi avec un simple copier-coller de ton CV.
 </p>
 
 @switch (state()) {
   @case ('loading') {
-    <p class="hint">Chargement depuis ta base locale...</p>
+    <p class="hint">Lecture de ton profil...</p>
   }
   @case ('error') {
     <p class="notice notice-err">{{ loadError() }}</p>
@@ -18,8 +15,8 @@
   @case ('ready') {
     <!-- ============================================= Profil maître -->
     <section class="card profile-card">
-      <h3>Profil maître</h3>
-      <p class="sub">Les champs essentiels, rien de plus. Ils coiffent tes exports PDF.</p>
+      <h3>Profil</h3>
+      <p class="sub">Les informations essentielles, rien de plus.</p>
 
       <div class="field-grid">
         <label>
@@ -75,7 +72,7 @@
               [disabled]="importingCv()"
               (click)="cvImportFile.click()"
             >
-              {{ importingCv() ? 'Lecture...' : '📄 Importer un fichier' }}
+              {{ importingCv() ? 'Lecture...' : 'Importer un PDF' }}
             </button>
             <input
               #cvImportFile
@@ -364,7 +361,7 @@
             <div class="item-foot">
               @if (proof.file_name) {
                 <button type="button" class="btn-link" (click)="downloadFile(proof)">
-                  📎 {{ attachedName(proof) }}
+                  {{ attachedName(proof) }}
                 </button>
               }
               <span class="spacer"></span>

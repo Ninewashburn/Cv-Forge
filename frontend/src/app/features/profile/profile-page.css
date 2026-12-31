@@ -1,45 +1,16 @@
 :host {
   display: block;
-  padding-top: 26px;
-}
-
-h2 {
-  font: 700 26px/1.25 var(--serif);
-  margin: 0 0 10px;
-  max-width: 780px;
-}
-h3 {
-  font: 700 18px var(--serif);
-  margin: 0 0 4px;
-}
-.lead {
-  color: var(--muted);
-  font-size: 15px;
-  margin: 0 0 22px;
-  max-width: 720px;
-}
-.sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0 0 14px;
-  max-width: 640px;
 }
 
 .err {
-  font: 13px var(--sans);
+  font: 15px/1.5 var(--sans);
   color: var(--del);
-}
-code {
-  font: 12.5px var(--mono);
-  background: #f4f4f0;
-  padding: 2px 6px;
-  border-radius: 4px;
 }
 
 /* ------------------------------------------------------------- formulaires */
 label {
   display: block;
-  font: 600 12.5px var(--sans);
+  font: 600 14.5px var(--sans);
   color: var(--ink);
 }
 
@@ -52,14 +23,12 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 9px 12px;
-  font: 13.5px/1.5 var(--sans);
+  font: 16px/1.5 var(--sans);
   color: var(--ink);
-  background: #fdfdfb;
+  background: var(--card);
 }
 textarea {
   resize: vertical;
-  font-family: var(--mono);
-  font-size: 13px;
 }
 input:focus,
 select:focus,
@@ -67,17 +36,6 @@ textarea:focus {
   outline: 2px solid var(--ember);
   outline-offset: 0;
   border-color: transparent;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-.spacer {
-  flex: 1;
 }
 
 /* ------------------------------------------------------------- profil */
@@ -92,14 +50,14 @@ textarea:focus {
   gap: 10px;
 }
 .field-label {
-  font: 600 12.5px var(--sans);
+  font: 600 14.5px var(--sans);
 }
 .btn-import {
   background: none;
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--ink);
-  font: 600 12px var(--sans);
+  font: 600 14.5px var(--sans);
   padding: 4px 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -173,19 +131,19 @@ textarea:focus {
 
 /* État vide accueillant : les données d'abord, le formulaire à la demande. */
 .empty-state {
-  border: 1px dashed #c9c8c0;
+  border: 1px dashed var(--line);
   border-radius: 10px;
-  background: #fafaf8;
+  background: transparent;
   padding: 26px 20px;
   text-align: center;
   margin-bottom: 12px;
 }
 .empty-title {
-  font: 700 15px var(--serif);
+  font: 680 17px var(--sans);
   margin: 0 0 6px;
 }
 .empty-text {
-  font: 13px/1.6 var(--sans);
+  font: 15px/1.5 var(--sans);
   color: var(--muted);
   margin: 0 auto 14px;
   max-width: 380px;
@@ -204,10 +162,10 @@ textarea:focus {
   flex-wrap: wrap;
 }
 .item-head .title {
-  font: 600 14.5px var(--sans);
+  font: 650 16.5px var(--sans);
 }
 .body {
-  font: 13px/1.6 var(--sans);
+  font: 15px/1.5 var(--sans);
   color: var(--muted);
   margin: 8px 0 0;
   white-space: pre-wrap;
@@ -224,13 +182,6 @@ textarea:focus {
   margin-top: 10px;
 }
 
-.chip {
-  font: 600 11px var(--mono);
-  color: var(--muted);
-  background: #f4f4f0;
-  border-radius: 999px;
-  padding: 3px 9px;
-}
 .linked {
   display: flex;
   gap: 6px;
@@ -243,7 +194,7 @@ textarea:focus {
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  font: 600 12px var(--sans);
+  font: 600 14.5px var(--sans);
   color: var(--muted);
   cursor: pointer;
 }
@@ -257,13 +208,13 @@ textarea:focus {
 }
 
 .link-facts {
-  border: 1px dashed #c9c8c0;
+  border: 1px dashed var(--line);
   border-radius: 8px;
   padding: 10px 12px;
   margin: 0;
 }
 .link-facts legend {
-  font: 600 12px var(--sans);
+  font: 600 14.5px var(--sans);
   color: var(--muted);
   padding: 0 4px;
 }
@@ -282,18 +233,6 @@ textarea:focus {
   accent-color: var(--ember);
 }
 
-.btn-link {
-  background: none;
-  border: 0;
-  color: var(--ember);
-  font: 600 12.5px var(--sans);
-  padding: 4px 2px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.btn-link.danger {
-  color: var(--del);
-}
 .btn-link.attach {
   display: inline-block;
 }
