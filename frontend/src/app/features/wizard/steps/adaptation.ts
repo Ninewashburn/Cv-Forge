@@ -10,20 +10,24 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import {
   catchError,
   debounceTime,
   distinctUntilChanged,
   EMPTY,
+  filter,
   forkJoin,
+  Observable,
   of,
   switchMap,
 } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { LlmService } from '../../../core/api';
+import { CvService, LlmService, ProofService } from '../../../core/api';
 import { describeError } from '../../../core/api/errors';
 import {
+  CopilotPrompt,
   CvBlock,
   CvRemark,
   fail,
@@ -32,25 +36,27 @@ import {
   Notice,
   ok,
   PromptKind,
+  Proof,
+  ReadabilityCheck,
 } from '../../../core/models';
+import { AiHelp, PromptIntent } from '../../../shared/ai-help/ai-help';
 import { CvSheet } from '../../../shared/cv-sheet/cv-sheet';
+import { Icon } from '../../../shared/icon/icon';
+import { ScoreRing } from '../../../shared/score-ring/score-ring';
+import { Tool } from '../../../shared/tool/tool';
 import { asWritten, buildHighlightSegments } from '../text-highlight';
 import { WizardStore } from '../wizard-store';
 
 /** Sur téléphone, une vue à la fois ; sur grand écran, les trois côte à côte. */
-type View = 'texte' | 'apercu' | 'conseils';
+type View = 'texte' | 'apercu' | 'outils';
+/** Texte affiché dans la colonne de gauche. */
+type Source = 'adapte' | 'original' | 'annonce';
 
-interface PromptIntent {
-  readonly kind: PromptKind;
-  readonly label: string;
-  readonly hint: string;
-}
-
-/** Étape 3 : écrire, voir le CV se mettre en page, lire les conseils. Aide de
- *  l'IA de l'utilisateur en option (4 intentions), jamais nécessaire. */
+/** Étape 3 : écrire, voir le CV se mettre en page, et le panneau « Outils et
+ *  assistance ». Tout fonctionne sans IA ; l'aide de l'IA est un outil parmi d'autres. */
 @Component({
   selector: 'cvforge-adaptation',
-  imports: [CvSheet],
+  imports: [AiHelp, CvSheet, Icon, RouterLink, ScoreRing, Tool],
   templateUrl: './adaptation.html',
   styleUrl: './adaptation.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,45 +64,53 @@ interface PromptIntent {
 export class AdaptationStep {
   protected readonly store = inject(WizardStore);
   private readonly llm = inject(LlmService);
+  private readonly cv = inject(CvService);
+  private readonly proofService = inject(ProofService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly live = signal<MatchingResult | null>(null);
-  /** Le dernier recalcul a échoué : le score affiché n'est plus à jour. Dit à l'écran. */
-  protected readonly liveError = signal(false);
-  protected readonly promptText = signal('');
-  protected readonly promptBusy = signal(false);
-  protected readonly copyNotice = signal<Notice | null>(null);
-  protected readonly kind = signal<PromptKind>('adapter');
-
-  protected readonly blocks = signal<readonly CvBlock[]>([]);
-  protected readonly remarks = signal<readonly CvRemark[]>([]);
-
+  // --- Texte et aperçu ----------------------------------------------------
   protected readonly views: readonly { id: View; label: string }[] = [
     { id: 'texte', label: 'Texte' },
     { id: 'apercu', label: 'Aperçu' },
-    { id: 'conseils', label: 'Conseils' },
+    { id: 'outils', label: 'Outils' },
   ];
   protected readonly activeView = signal<View>('texte');
-  protected readonly showOriginal = signal(false);
+  protected readonly sources: readonly { id: Source; label: string }[] = [
+    { id: 'adapte', label: 'CV adapté' },
+    { id: 'original', label: 'Original' },
+    { id: 'annonce', label: 'Annonce' },
+  ];
+  protected readonly shown = signal<Source>('adapte');
+  protected readonly blocks = signal<readonly CvBlock[]>([]);
 
-  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('adapted');
-  private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
+  // --- Outils sans IA -----------------------------------------------------
+  protected readonly live = signal<MatchingResult | null>(null);
+  /** Le dernier recalcul a échoué : le score affiché n'est plus à jour. Dit à l'écran. */
+  protected readonly liveError = signal(false);
+  protected readonly remarks = signal<readonly CvRemark[]>([]);
+  protected readonly proofs = signal<readonly Proof[]>([]);
 
-  /** Mots-clés de l'offre déjà couverts par le texte courant (matching live). */
-  private readonly coveredKeywords = computed(() =>
-    (this.live()?.keywords ?? []).filter((k) => k.covered).map((k) => k.keyword),
-  );
+  protected readonly readabilityOpen = signal(false);
+  protected readonly readability = signal<readonly ReadabilityCheck[]>([]);
+  protected readonly readabilityError = signal('');
+  protected readonly readabilityBadge = computed(() => {
+    const checks = this.readability();
+    return checks.length ? `${checks.filter((c) => c.passed).length}/${checks.length}` : '';
+  });
 
-  /** Segments d'affichage (fond seulement) alignés sur le textarea éditable :
-   *  vert = mot-clé couvert, teinte = ligne de section. Aucun gras (metrique). */
-  protected readonly highlightSegments = computed(() =>
-    buildHighlightSegments(this.store.adaptedText(), this.coveredKeywords()),
-  );
+  // --- Aide de l'IA de l'utilisateur --------------------------------------
+  protected readonly kind = signal<PromptKind>('adapter');
+  protected readonly intents: readonly PromptIntent[] = [
+    { kind: 'adapter', label: 'Adapter', hint: "Reformuler pour l'offre" },
+    { kind: 'auditer', label: 'Auditer', hint: 'Un avis de recruteur' },
+    { kind: 'muscler', label: 'Muscler', hint: 'Des phrases plus directes' },
+    { kind: 'accrocher', label: 'Accrocher', hint: 'Trois lignes en haut du CV' },
+  ];
+  protected readonly buildPrompt = (kind: PromptKind): Observable<CopilotPrompt> =>
+    this.store.buildPrompt(kind);
 
   /** Édition navigateur : pas de clé API, elle serait stockée dans le navigateur. */
   protected readonly inBrowser = environment.inBrowser;
-
-  // --- Niveau clé API (niveau 2) -----------------------------------------
   protected readonly llmConfig = signal<LlmConfig | null>(null);
   protected readonly llmConfigError = signal(false);
   protected readonly keyInput = signal('');
@@ -106,17 +120,41 @@ export class AdaptationStep {
   protected readonly adapting = signal(false);
   protected readonly apiNotice = signal<Notice | null>(null);
 
-  protected readonly intents: readonly PromptIntent[] = [
-    { kind: 'adapter', label: 'Adapter', hint: "Reformuler pour l'offre" },
-    { kind: 'auditer', label: 'Auditer', hint: 'Un avis de recruteur' },
-    { kind: 'muscler', label: 'Muscler', hint: 'Des phrases plus directes' },
-    { kind: 'accrocher', label: 'Accrocher', hint: 'Trois lignes pour le haut du CV' },
-  ];
+  // --- Surlignage ---------------------------------------------------------
+  private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('adapted');
+  private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
+
+  /** Mots-clés de l'offre déjà couverts par le texte courant (matching live). */
+  private readonly coveredKeywords = computed(() =>
+    (this.live()?.keywords ?? []).filter((k) => k.covered).map((k) => k.keyword),
+  );
+
+  /** Segments d'affichage (fond seulement) alignés sur le textarea éditable :
+   *  vert = mot-clé couvert, teinte = ligne de section. Aucun gras (métrique). */
+  protected readonly highlightSegments = computed(() =>
+    buildHighlightSegments(this.store.adaptedText(), this.coveredKeywords()),
+  );
 
   constructor() {
-    // Matching en direct : recalcul (sans IA) à chaque pause de frappe. Un
-    // échec ne tue jamais le flux (catchError > EMPTY) : le prochain caractère
-    // relance le calcul, et l'écran dit que le score affiché n'est plus à jour.
+    this.watchText();
+    this.watchReadability();
+    this.loadProofs();
+    if (!this.inBrowser) this.reloadLlmConfig();
+
+    // Le fond suit le texte APRÈS son affichage : écrire en bas du CV fait
+    // défiler le champ avant que le fond n'ait grandi, et le décalait.
+    afterRenderEffect(() => {
+      this.highlightSegments();
+      const editor = this.editor()?.nativeElement;
+      const backdrop = this.backdrop()?.nativeElement;
+      if (editor && backdrop) backdrop.scrollTop = editor.scrollTop;
+    });
+  }
+
+  /** Correspondance, aperçu et relecture : recalcul (sans IA) à chaque pause de
+   *  frappe. Un échec ne tue jamais le flux (catchError > EMPTY) : le prochain
+   *  caractère relance le calcul. */
+  private watchText(): void {
     toObservable(this.store.adaptedText)
       .pipe(
         debounceTime(350),
@@ -141,17 +179,42 @@ export class AdaptationStep {
         this.blocks.set(result?.preview.blocks ?? []);
         this.remarks.set(result?.preview.remarks ?? []);
       });
+  }
 
-    // Le fond suit le texte APRÈS son affichage : écrire en bas du CV fait
-    // défiler le champ avant que le fond n'ait grandi, et le décalait.
-    afterRenderEffect(() => {
-      this.highlightSegments();
-      const editor = this.editor()?.nativeElement;
-      const backdrop = this.backdrop()?.nativeElement;
-      if (editor && backdrop) backdrop.scrollTop = editor.scrollTop;
-    });
+  /** Fabriquer puis relire le PDF est plus long : seulement si on le regarde. */
+  private watchReadability(): void {
+    toObservable(computed(() => (this.readabilityOpen() ? this.store.adaptedText().trim() : '')))
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        filter((text) => text.length > 0),
+        switchMap((text) =>
+          this.cv.readability(text).pipe(
+            catchError((err: unknown) => {
+              this.readability.set([]);
+              this.readabilityError.set(
+                describeError(err, "Le PDF n'a pas pu être relu. Réessaie dans un instant."),
+              );
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((checks) => {
+        this.readabilityError.set('');
+        this.readability.set(checks);
+      });
+  }
 
-    if (!this.inBrowser) this.reloadLlmConfig();
+  private loadProofs(): void {
+    this.proofService
+      .list()
+      .pipe(
+        catchError(() => of([])),
+        takeUntilDestroyed(),
+      )
+      .subscribe((proofs) => this.proofs.set(proofs));
   }
 
   private reloadLlmConfig(): void {
@@ -240,44 +303,13 @@ export class AdaptationStep {
       });
   }
 
-  protected preparePrompt(): void {
-    if (this.promptBusy()) return;
-    this.promptBusy.set(true);
-    this.copyNotice.set(null);
-    this.store
-      .buildPrompt(this.kind())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.promptText.set(result.prompt);
-          this.promptBusy.set(false);
-          this.copyNotice.set(ok('Consigne prête : copie-la, puis colle-la dans ton IA.'));
-        },
-        error: (err: unknown) => {
-          this.copyNotice.set(
-            fail(describeError(err, "La consigne n'a pas pu être préparée. Réessaie.")),
-          );
-          this.promptBusy.set(false);
-        },
-      });
-  }
-
-  protected async copyPrompt(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.promptText());
-      this.copyNotice.set(ok('Copié. Colle-la maintenant dans ton IA.'));
-    } catch {
-      this.copyNotice.set(
-        fail('Copie automatique impossible : sélectionne le texte ci-dessous et copie-le.'),
-      );
-    }
-  }
-
   protected label(keyword: string): string {
     return asWritten(keyword, this.store.offerText());
   }
 
   protected resetAdapted(): void {
-    this.store.adaptedText.set(this.store.cvText());
+    if (window.confirm("Effacer tes modifications et repartir de l'original ?")) {
+      this.store.adaptedText.set(this.store.cvText());
+    }
   }
 }

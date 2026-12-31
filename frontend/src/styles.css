@@ -1,44 +1,68 @@
-/* CVForge : un établi gris acier, une feuille blanche, un seul accent (braise).
-   Archivo est embarquée (licence OFL, voir fonts/) : aucune police distante. */
+/* CVForge : la forge la nuit (violet profond, une braise) et l'établi le jour
+   (cartes blanches, une couleur par outil). D'après docs/maquettes.
+   Polices embarquées, licence OFL (voir fonts/) : aucune requête distante. */
 @font-face {
-  font-family: 'Archivo';
-  src: url('./fonts/archivo-latin-ext-standard-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-family: 'Bricolage';
+  src: url('./fonts/bricolage-latin-ext.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
   unicode-range:
     U+0100-0130, U+0132-0151, U+0154-02BA, U+02C7-02D9, U+0300-0328, U+1E00-1E9F, U+1EF2-1EFF,
     U+20A0-20AB, U+20AD-20C0, U+2113;
 }
 @font-face {
-  font-family: 'Archivo';
-  src: url('./fonts/archivo-latin-standard-normal.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-family: 'Bricolage';
+  src: url('./fonts/bricolage-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-2027, U+2030-205E, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('./fonts/figtree-latin-ext.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range:
+    U+0100-0130, U+0132-0151, U+0154-02BA, U+02C7-02D9, U+0300-0328, U+1E00-1E9F, U+1EF2-1EFF,
+    U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('./fonts/figtree-latin.woff2') format('woff2');
+  font-weight: 300 900;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2010-2027, U+2030-205E, U+20AC, U+2122, U+2212;
 }
 
 :root {
   color-scheme: light;
-  --paper: #e4e8eb;
+  --night: #17122f;
+  --paper: #f5f4fb;
   --card: #ffffff;
-  --well: #f4f6f7; /* fond des champs en lecture seule */
-  --ink: #1b2024;
-  --muted: #535e68;
-  --line: #c6ced4;
+  --well: #f3f1fa; /* fond des champs en lecture seule */
+  --ink: #1d1936;
+  --muted: #5c5777;
+  --line: #e2dff0;
+  --accent: #5a3fd6;
+  --accent-dark: #4530ad;
+  --accent-soft: #eeeafd;
   --ember: #c8430d;
-  --ember-dark: #a23509;
-  --ember-soft: #fbebe3;
-  --ok: #1e6f47;
-  --ok-soft: #e3f1e9;
-  --warn: #8a5800;
-  --warn-soft: #fbf0d9;
-  --del: #a93226;
-  --del-soft: #f9e6e3;
-  --sans: 'Archivo', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --ok: #13724a;
+  --ok-soft: #e2f5ec;
+  --warn: #8c5600;
+  --warn-soft: #fff2d9;
+  --del: #b3273a;
+  --del-soft: #fde9ec;
+  --blue: #2a5bd7;
+  --blue-soft: #e8effd;
+  --plum: #a02c78;
+  --plum-soft: #fbe9f4;
+  --radius: 16px;
+  --display: 'Bricolage', 'Figtree', system-ui, sans-serif;
+  --sans: 'Figtree', system-ui, 'Segoe UI', Roboto, sans-serif;
   --code: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
-  --sheet-shadow: 0 1px 1px rgb(27 32 36 / 0.12), 0 14px 32px -12px rgb(27 32 36 / 0.3);
+  --shadow: 0 1px 2px rgb(29 25 54 / 0.05), 0 10px 26px -16px rgb(29 25 54 / 0.22);
+  --sheet-shadow: 0 1px 2px rgb(29 25 54 / 0.1), 0 22px 48px -20px rgb(29 25 54 / 0.38);
 }
 
 * {
@@ -59,13 +83,13 @@ body {
   font: 16px/1.5 var(--sans);
 }
 ::selection {
-  background: var(--ember-soft);
+  background: var(--accent-soft);
 }
 a {
-  color: var(--ember);
+  color: var(--accent);
 }
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -80,15 +104,16 @@ a {
 h1,
 h2,
 h3 {
-  font-family: var(--sans);
+  font-family: var(--display);
+  font-optical-sizing: auto;
+  font-variant-ligatures: no-common-ligatures; /* serrées, elles se chevauchent */
   text-wrap: balance;
 }
 h2 {
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 720;
-  font-stretch: 108%;
   line-height: 1.12;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.02em;
   margin: 0 0 8px;
 }
 h3 {
@@ -116,8 +141,10 @@ h3 {
 /* ---------------------------------------------------------------- surfaces */
 .card {
   background: var(--card);
-  border-radius: 6px;
-  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
 }
 .row {
   display: flex;
@@ -129,25 +156,27 @@ h3 {
   flex: 1;
 }
 
-/* Bas d'étape : l'action suivante reste sous le pouce sur téléphone. */
+/* Bas d'étape : l'action suivante reste visible, même quand un outil est déplié. */
 .step-actions {
   display: flex;
   gap: 12px;
   align-items: center;
   flex-wrap: wrap;
   margin-top: 24px;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding-block: 14px;
+  background: linear-gradient(transparent, var(--paper) 24%);
 }
 @media (max-width: 640px) {
   h2 {
-    font-size: 25px;
+    font-size: 28px;
   }
   .card {
     padding: 16px;
   }
   .step-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
     margin-inline: -16px;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     background: var(--paper);
@@ -165,10 +194,11 @@ h3 {
 
 /* ----------------------------------------------------------------- boutons */
 .btn {
-  border-radius: 5px;
+  border-radius: 12px;
   padding: 11px 18px;
+  gap: 8px;
   min-height: 44px;
-  font: 620 15.5px/1.3 var(--sans);
+  font: 650 15.5px/1.3 var(--sans);
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
@@ -181,11 +211,12 @@ h3 {
   cursor: default;
 }
 .btn-primary {
-  background: var(--ember);
+  background: linear-gradient(180deg, #6a4fe6, var(--accent));
   color: #fff;
+  box-shadow: 0 8px 18px -10px rgb(90 63 214 / 0.9);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--ember-dark);
+  background: var(--accent-dark);
 }
 .btn-ghost {
   background: var(--card);
@@ -198,7 +229,7 @@ h3 {
 .btn-link {
   background: none;
   border: 0;
-  color: var(--ember);
+  color: var(--accent);
   font: 600 14.5px var(--sans);
   padding: 8px 2px;
   text-decoration: underline;
@@ -214,8 +245,8 @@ textarea,
 select,
 input:not([type='checkbox'], [type='file']) {
   border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 10px 12px;
+  border-radius: 11px;
+  padding: 10px 13px;
   font: 16px/1.5 var(--sans); /* 16px : évite le zoom automatique sur iPhone */
   color: var(--ink);
   background: var(--card);
@@ -231,7 +262,7 @@ textarea[readonly] {
 textarea:focus,
 select:focus,
 input:not([type='checkbox']):focus {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--accent);
   outline-offset: 0;
   border-color: transparent;
 }
@@ -245,8 +276,8 @@ select {
   font: 600 13px/1 var(--sans);
   color: var(--muted);
   background: var(--well);
-  border-radius: 4px;
-  padding: 6px 9px;
+  border-radius: 99px;
+  padding: 6px 11px;
   display: inline-block;
 }
 .chips {
@@ -256,9 +287,9 @@ select {
 }
 .chip {
   font: 600 14px/1.3 var(--sans);
-  padding: 5px 10px;
-  border-radius: 4px;
-  background: #e9edf0;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: var(--well);
   color: var(--ink);
 }
 .chip-ok {
@@ -273,7 +304,8 @@ select {
 /* ---------------------------------------------------------------- dépliants */
 .fold {
   background: var(--card);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .fold > summary {
   cursor: pointer;
@@ -281,7 +313,7 @@ select {
   font-weight: 650;
 }
 .fold > summary::marker {
-  color: var(--ember);
+  color: var(--accent);
 }
 .fold-body {
   padding: 0 20px 18px;
@@ -300,8 +332,34 @@ select {
 }
 .callout {
   background: var(--warn-soft);
-  border-left: 3px solid var(--warn);
-  padding: 12px 16px;
+  border-radius: 12px;
+  padding: 14px 18px;
   margin: 18px 0 0;
   max-width: 80ch;
+}
+
+/* Teintes des outils : une couleur par famille, posée par [data-hue]. */
+[data-hue] {
+  --hue: var(--accent);
+  --hue-soft: var(--accent-soft);
+}
+[data-hue='blue'] {
+  --hue: var(--blue);
+  --hue-soft: var(--blue-soft);
+}
+[data-hue='green'] {
+  --hue: var(--ok);
+  --hue-soft: var(--ok-soft);
+}
+[data-hue='amber'] {
+  --hue: var(--warn);
+  --hue-soft: var(--warn-soft);
+}
+[data-hue='plum'] {
+  --hue: var(--plum);
+  --hue-soft: var(--plum-soft);
+}
+[data-hue='ember'] {
+  --hue: var(--ember);
+  --hue-soft: #fdebe2;
 }

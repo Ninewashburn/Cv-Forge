@@ -1,16 +1,24 @@
 @if (applications().length > 0) {
   <section class="apps" aria-labelledby="apps-title">
     <h2 id="apps-title">Tes candidatures</h2>
-    <p class="lead">
-      Quand tu as des nouvelles, note-les ici. Chaque CV envoyé reste consultable tel quel.
-    </p>
-    @for (t of applications(); track t.application.id) {
-      <article class="app">
-        <div class="app-head">
-          <div class="app-title">
+    @if (dueCount() > 0) {
+      <p class="due-note">
+        <cvforge-icon name="bell" />
+        {{ dueCount() }} relance{{ dueCount() > 1 ? 's' : '' }} à faire.
+      </p>
+    }
+    <div class="list">
+      @for (t of applications(); track t.application.id) {
+        <article class="app" [class.due]="isDue(t)">
+          <a class="app-link" [routerLink]="['/candidature', t.application.id]">
             <h3>{{ t.title }}</h3>
-            <span class="hint">Envoyée le {{ t.application.sent_at | date: 'dd/MM/yyyy' }}</span>
-          </div>
+            <span class="hint">
+              Envoyée le {{ t.application.sent_at | date: 'dd/MM/yyyy' }}
+              @if (t.application.status === 'envoyee' && t.application.remind_on; as day) {
+                <span class="remind">à relancer le {{ day | date: 'dd/MM' }}</span>
+              }
+            </span>
+          </a>
           <select
             #sel
             (change)="onStatusChange(t, sel)"
@@ -22,25 +30,9 @@
               </option>
             }
           </select>
-        </div>
-        <div class="row">
-          <button
-            type="button"
-            class="btn-link"
-            [attr.aria-expanded]="openedId() === t.application.id"
-            (click)="toggleSent(t)"
-          >
-            {{ openedId() === t.application.id ? 'Masquer le CV envoyé' : 'Voir le CV envoyé' }}
-          </button>
-          <button type="button" class="btn-link danger" (click)="removeApplication(t)">
-            Retirer
-          </button>
-        </div>
-        @if (openedId() === t.application.id) {
-          <cvforge-sent-cv [application]="t.application" />
-        }
-      </article>
-    }
+        </article>
+      }
+    </div>
     @if (applicationsNotice(); as n) {
       <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
     }
@@ -58,15 +50,13 @@
     </p>
     <div class="row">
       @if (store.hasUnsavedWork()) {
-        <button type="button" class="btn btn-primary" (click)="resume()">
+        <button type="button" class="btn btn-forge" (click)="resume()">
           Reprendre ma candidature
         </button>
-        <button type="button" class="btn btn-ghost" (click)="tryExample()">Voir un exemple</button>
+        <button type="button" class="btn btn-night" (click)="tryExample()">Voir un exemple</button>
       } @else {
-        <button type="button" class="btn btn-primary" (click)="tryExample()">
-          Voir un exemple
-        </button>
-        <a routerLink="/atelier" class="btn btn-ghost">Commencer avec mon CV</a>
+        <button type="button" class="btn btn-forge" (click)="tryExample()">Voir un exemple</button>
+        <a routerLink="/atelier" class="btn btn-night">Commencer avec mon CV</a>
       }
     </div>
     <p class="hint reassurance">
@@ -96,25 +86,30 @@
 </section>
 
 <section class="how" aria-labelledby="how-title">
-  <h2 id="how-title">Comment ça se passe</h2>
+  <h2 id="how-title">Du premier mot à l'entretien</h2>
   <ol>
-    <li>
+    <li data-hue="blue">
+      <span class="mark"><cvforge-icon name="target" /></span>
       <h3>Compare</h3>
       <p>Colle l'annonce et ton CV. Tu vois les mots importants que tu couvres, et les autres.</p>
     </li>
-    <li>
+    <li data-hue="violet">
+      <span class="mark"><cvforge-icon name="sparkle" /></span>
       <h3>Adapte</h3>
       <p>
-        Écris toi-même, ou laisse CVForge préparer une consigne stricte pour ton ChatGPT ou ton
-        Claude.
+        Relecture, lisibilité, consigne prête pour ton ChatGPT ou ton Claude : les outils sont à
+        côté de ton texte.
       </p>
     </li>
-    <li>
+    <li data-hue="amber">
+      <span class="mark"><cvforge-icon name="shield" /></span>
       <h3>Prouve</h3>
-      <p>
-        Chaque ajout s'affiche. Tu confirmes qu'il est vrai, preuve à l'appui, puis tu télécharges
-        le PDF.
-      </p>
+      <p>Chaque ajout s'affiche. Tu confirmes qu'il est vrai, preuve à l'appui.</p>
+    </li>
+    <li data-hue="plum">
+      <span class="mark"><cvforge-icon name="mic" /></span>
+      <h3>Prépare la suite</h3>
+      <p>Relance dans ton agenda, message, pitch chronométré, questions à prévoir.</p>
     </li>
   </ol>
 </section>

@@ -21,6 +21,7 @@ class PromptKind(StrEnum):
     AUDITER = "auditer"
     MUSCLER = "muscler"
     ACCROCHER = "accrocher"
+    ECRIRE = "ecrire"
 
 
 class CopilotPromptRequest(BaseModel):

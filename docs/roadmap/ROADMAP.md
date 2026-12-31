@@ -137,7 +137,7 @@ Dashboard · suivi complet · préparation entretien · app mobile · extension 
 
 > Rendre les exports fiables face aux filtres réels.
 
-- [ ] **ATS Checker (scope honnête)** :
+- [x] **ATS Checker (scope honnête)** *(livré 2026-12-31 : `cv_readability.py` fabrique le PDF puis le relit ; six contrôles, aucune note)* :
   - Parsabilité du PDF : texte extractible, structure simple, pas de colonnes piégeuses
   - Couverture des mots-clés critiques de l'offre
   - ❌ Pas de simulation Taleo/Workday — ne jamais promettre ce qu'on ne fait pas
@@ -196,8 +196,8 @@ Dashboard · suivi complet · préparation entretien · app mobile · extension 
 
 - [ ] **Suivi candidatures** — **5 statuts max** : À envoyer / Envoyée / Entretien / Refusée / Acceptée + **contact par candidature** (nom, email, coordonnées du recruteur — premier pas vers l'angle réseau)
 - [ ] **Dashboard** — "que dois-je faire aujourd'hui ?" : rappels, relances, entretiens à venir
-- [ ] **Calendrier de relances** — "relancer Entreprise X dans 7 jours si pas de réponse"
-- [ ] **Préparation entretien — la grille des 5P** *(d'après Philippe, RH Michelin — grille de PRÉPARATION, jamais dans le prompt d'adaptation du CV qui reste factuel)* — une section par P, remplie **à partir de faits réels** (banque de preuves), jamais d'éléments inventés (l'outil **structure**, ne fabrique pas) :
+- [x] **Calendrier de relances** — "relancer Entreprise X dans 7 jours si pas de réponse" *(livré 2026-12-31 : date de relance, rappel sur l'accueil, export vers l'agenda qui, lui, prévient)*
+- [x] **Préparation entretien — la grille des 5P** *(livré 2026-12-31 dans le dossier de candidature, avec pitch chronométré et liste des ajouts sans preuve ; le curseur d'effort reste à faire)* *(d'après Philippe, RH Michelin — grille de PRÉPARATION, jamais dans le prompt d'adaptation du CV qui reste factuel)* — une section par P, remplie **à partir de faits réels** (banque de preuves), jamais d'éléments inventés (l'outil **structure**, ne fabrique pas) :
   1. **Pourquoi cette entreprise ?** (recherche, actualité, valeurs)
   2. **Poste visé** (ce que le rôle demande vraiment)
   3. **Parcours professionnel** (le fil narratif, pas la liste)

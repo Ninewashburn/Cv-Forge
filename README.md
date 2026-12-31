@@ -41,6 +41,11 @@ Un parcours guidé en cinq étapes :
 5. **Export & suivi** — bilan des ajouts prouvés et non prouvés, PDF mis en page prêt à envoyer + micro-suivi de candidature (envoyée ? réponse ?
    entretien ?) en trois clics.
 
+Pendant l'adaptation, un panneau **Outils et assistance** : correspondance, aide de *ton* IA,
+relecture, lecture du PDF comme par un logiciel de tri, preuves. Une fois le CV envoyé, chaque
+candidature a son **dossier** : relance à mettre dans l'agenda, message, pitch chronométré, grille
+de préparation d'entretien et questions à prévoir.
+
 À côté du parcours : un **profil maître** et une **banque de preuves** (faits reliés à leurs
 preuves — note, lien, document avec pièce jointe) — la matière première dont l'IA n'a pas le
 droit de sortir.
@@ -141,11 +146,11 @@ douloureuse.
 
 ```bash
 # backend (venv activé)
-pytest                    # 120 tests
+pytest                    # 127 tests
 ruff check app tests
 
 # frontend
-npm test                  # 71 tests Vitest : Avant/Après (diff), surlignage, filets d'erreur, parcours
+npm test                  # 76 tests Vitest : Avant/Après (diff), surlignage, filets d'erreur, parcours
 npm run lint
 npm run lint:tells        # garde anti-tells IA (frontend, prototypes, backend)
 npx prettier --check src
@@ -158,7 +163,7 @@ une fois par clone : `node frontend/scripts/setup-hooks.mjs` (pose `core.hooksPa
 ## Statut & feuille de route
 
 **V1 fonctionnelle** : le parcours complet (offre → analyse → adaptation → Avant/Après → PDF →
-suivi) marche de bout en bout, avec 120 tests backend et 71 tests frontend. Elle n'a pas encore été éprouvée par de
+suivi) marche de bout en bout, avec 127 tests backend et 76 tests frontend. Elle n'a pas encore été éprouvée par de
 vrais testeurs — les retours sont bienvenus via les issues.
 
 Feuille de route détaillée : [`docs/roadmap/ROADMAP.md`](docs/roadmap/ROADMAP.md) — V1.5 : exe

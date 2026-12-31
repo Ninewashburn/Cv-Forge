@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
+import { ScoreRing } from '../../../shared/score-ring/score-ring';
 import { asWritten } from '../text-highlight';
 import { AnalysedKeyword, WizardStore } from '../wizard-store';
 
 /** Étape 2 : état des lieux - matching mots-clés (sans IA), tri à 3 cases + double score. */
 @Component({
   selector: 'cvforge-analyse',
+  imports: [ScoreRing],
   templateUrl: './analyse.html',
   styleUrl: './analyse.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

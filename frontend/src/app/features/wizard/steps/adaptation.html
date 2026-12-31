@@ -4,140 +4,6 @@
   tes faits.
 </p>
 
-<details class="fold copilote">
-  <summary>Me faire aider par mon ChatGPT ou mon Claude</summary>
-  <div class="fold-body">
-    <p class="sub">
-      CVForge prépare une consigne stricte : reformuler, sans rien inventer. Tu la colles dans ton
-      IA, puis tu rapportes le CV obtenu dans la case ci-dessous. Gratuit, sans clé.
-    </p>
-
-    <div class="intents" role="group" aria-label="Ce que tu veux demander">
-      @for (intent of intents; track intent.kind) {
-        <button
-          type="button"
-          class="intent"
-          [class.on]="kind() === intent.kind"
-          [attr.aria-pressed]="kind() === intent.kind"
-          (click)="kind.set(intent.kind)"
-        >
-          <strong>{{ intent.label }}</strong>
-          <span>{{ intent.hint }}</span>
-        </button>
-      }
-    </div>
-
-    <div class="row">
-      <button
-        type="button"
-        class="btn btn-primary"
-        [disabled]="promptBusy()"
-        (click)="preparePrompt()"
-      >
-        {{ promptBusy() ? 'Préparation...' : 'Préparer la consigne' }}
-      </button>
-      @if (promptText()) {
-        <button type="button" class="btn btn-ghost" (click)="copyPrompt()">Copier</button>
-        <a class="btn btn-ghost" href="https://claude.ai/new" target="_blank" rel="noopener"
-          >Ouvrir Claude</a
-        >
-        <a class="btn btn-ghost" href="https://chatgpt.com" target="_blank" rel="noopener"
-          >Ouvrir ChatGPT</a
-        >
-      }
-    </div>
-    @if (copyNotice(); as n) {
-      <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
-    }
-    @if (promptText()) {
-      <textarea class="prompt-out" readonly aria-label="Consigne à copier">{{
-        promptText()
-      }}</textarea>
-    }
-  </div>
-</details>
-
-@if (!inBrowser) {
-  <details class="fold">
-    <summary>Utiliser ma clé API (avancé)</summary>
-    <div class="fold-body">
-      @if (llmConfig(); as config) {
-        @if (!config.configured) {
-          <p>
-            Avec ta propre clé API Anthropic (Claude), CVForge envoie le prompt et récupère la
-            proposition directement. La clé est enregistrée <strong>sur ta machine</strong>, côté
-            application - jamais dans le navigateur, jamais dans tes sauvegardes.
-          </p>
-          <div class="row">
-            <input
-              #apiKey
-              class="key-input"
-              type="password"
-              [value]="keyInput()"
-              (input)="keyInput.set(apiKey.value)"
-              placeholder="sk-ant-..."
-              autocomplete="off"
-              aria-label="Clé API Anthropic"
-            />
-            <button
-              type="button"
-              class="btn btn-ghost"
-              [disabled]="savingKey() || !keyInput().trim()"
-              (click)="saveKey()"
-            >
-              {{ savingKey() ? 'Enregistrement...' : 'Enregistrer la clé' }}
-            </button>
-          </div>
-        } @else {
-          <p class="key-state">
-            Clé enregistrée ({{ config.key_hint }}) - modèle <code>{{ config.model }}</code
-            >.
-            <button type="button" class="btn-link" (click)="removeKey()">Retirer la clé</button>
-          </p>
-
-          <div class="consent-box">
-            <p class="consent-what">
-              <strong>Ce qui sera envoyé à Anthropic :</strong> ton CV original et le texte de
-              l'offre - rien d'autre (pas ton profil LinkedIn, pas tes preuves). Les données
-              envoyées via API ne servent pas à l'entraînement des modèles.
-            </p>
-            <label class="consent-check">
-              <input type="checkbox" [checked]="consent()" (change)="consent.set(!consent())" />
-              J'ai compris ce qui est envoyé, et je le déclenche moi-même.
-            </label>
-            <div class="row">
-              <button
-                type="button"
-                class="btn btn-primary"
-                [disabled]="!consent() || adapting()"
-                (click)="runAdapt()"
-              >
-                {{
-                  adapting()
-                    ? "Appel en cours... (jusqu'à une minute)"
-                    : 'Envoyer et récupérer la proposition'
-                }}
-              </button>
-              <span class="hint"
-                >Intention : celle sélectionnée dans le mode copilote ci-dessus.</span
-              >
-            </div>
-          </div>
-        }
-      } @else if (llmConfigError()) {
-        <p class="notice notice-err">
-          Les réglages de la clé n'ont pas pu être lus. Réessaie dans un instant.
-        </p>
-      } @else {
-        <p class="hint">Lecture des réglages...</p>
-      }
-      @if (apiNotice(); as n) {
-        <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
-      }
-    </div>
-  </details>
-}
-
 <div class="views" role="group" aria-label="Affichage">
   @for (view of views; track view.id) {
     <button
@@ -147,7 +13,7 @@
       (click)="activeView.set(view.id)"
     >
       {{ view.label }}
-      @if (view.id === 'conseils' && remarks().length > 0) {
+      @if (view.id === 'outils' && remarks().length > 0) {
         <span class="count">{{ remarks().length }}</span>
       }
     </button>
@@ -157,24 +23,35 @@
 <div class="workbench" [attr.data-view]="activeView()">
   <section class="pane pane-texte" aria-label="Texte du CV">
     <div class="pane-head">
-      <div class="tabs">
-        <button type="button" [class.on]="!showOriginal()" (click)="showOriginal.set(false)">
-          CV adapté
-        </button>
-        <button type="button" [class.on]="showOriginal()" (click)="showOriginal.set(true)">
-          Original
-        </button>
+      <div class="tabs" role="group" aria-label="Texte affiché">
+        @for (source of sources; track source.id) {
+          <button
+            type="button"
+            [class.on]="shown() === source.id"
+            [attr.aria-pressed]="shown() === source.id"
+            (click)="shown.set(source.id)"
+          >
+            {{ source.label }}
+          </button>
+        }
       </div>
-      <button type="button" class="btn-link" (click)="resetAdapted()">
-        Repartir de l'original
-      </button>
+      @if (shown() === 'adapte') {
+        <button type="button" class="btn-link" (click)="resetAdapted()">Tout remettre</button>
+      }
     </div>
-    @if (showOriginal()) {
+    @if (shown() === 'original') {
       <textarea
         class="cv-text"
         readonly
         [value]="store.cvText()"
         aria-label="CV original"
+      ></textarea>
+    } @else if (shown() === 'annonce') {
+      <textarea
+        class="cv-text"
+        readonly
+        [value]="store.offerText()"
+        aria-label="Texte de l'annonce"
       ></textarea>
     } @else {
       <div class="editor-wrap">
@@ -207,30 +84,134 @@
     }
   </section>
 
-  <aside class="pane pane-conseils" aria-label="Conseils">
-    @if (live(); as m) {
-      <section>
-        <h3>{{ m.score }} % des mots importants</h3>
-        <div class="track"><span [style.width.%]="m.score"></span></div>
-        @if (m.missing.length > 0) {
-          <p class="hint">Encore absents. N'ajoute que ceux que tu peux prouver.</p>
-          <div class="chips">
-            @for (keyword of m.missing; track keyword) {
-              <span class="chip">{{ label(keyword) }}</span>
+  <aside class="pane pane-outils" aria-labelledby="tools-title">
+    <div class="pane-head"><h3 id="tools-title">Outils et assistance</h3></div>
+
+    <cvforge-tool name="Correspondance" icon="target" hue="blue" [open]="true">
+      @if (live(); as m) {
+        <div class="match">
+          <cvforge-score-ring [score]="m.score" />
+          <p>
+            @if (m.missing.length > 0) {
+              Encore absents de ton CV. N'ajoute que ce que tu peux prouver.
+            } @else {
+              Tous les mots importants de l'annonce y sont.
+            }
+          </p>
+        </div>
+        <div class="chips">
+          @for (keyword of m.missing; track keyword) {
+            <span class="chip">{{ label(keyword) }}</span>
+          }
+        </div>
+      } @else {
+        <p class="hint">Écris ou colle ton CV adapté pour voir la correspondance.</p>
+      }
+      @if (liveError()) {
+        <p class="notice notice-err">
+          Le calcul n'a pas abouti. Continue à écrire, il se relancera tout seul.
+        </p>
+      }
+    </cvforge-tool>
+
+    <cvforge-tool name="Aide de ton IA" icon="sparkle" hue="violet">
+      <p class="intro">
+        Ton ChatGPT ou ton Claude reformule, tu rapportes le CV obtenu dans « CV adapté ». Gratuit,
+        sans clé.
+      </p>
+      <cvforge-ai-help [intents]="intents" [build]="buildPrompt" [(kind)]="kind" />
+      @if (!inBrowser) {
+        <details class="api">
+          <summary>Utiliser ma clé API (avancé)</summary>
+          <div>
+            @if (llmConfig(); as config) {
+              @if (!config.configured) {
+                <p>
+                  Avec ta propre clé API Anthropic (Claude), CVForge envoie le prompt et récupère la
+                  proposition directement. La clé est enregistrée <strong>sur ta machine</strong>,
+                  côté application - jamais dans le navigateur, jamais dans tes sauvegardes.
+                </p>
+                <div class="row">
+                  <input
+                    #apiKey
+                    class="key-input"
+                    type="password"
+                    [value]="keyInput()"
+                    (input)="keyInput.set(apiKey.value)"
+                    placeholder="sk-ant-..."
+                    autocomplete="off"
+                    aria-label="Clé API Anthropic"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    [disabled]="savingKey() || !keyInput().trim()"
+                    (click)="saveKey()"
+                  >
+                    {{ savingKey() ? 'Enregistrement...' : 'Enregistrer la clé' }}
+                  </button>
+                </div>
+              } @else {
+                <p class="key-state">
+                  Clé enregistrée ({{ config.key_hint }}) - modèle <code>{{ config.model }}</code
+                  >.
+                  <button type="button" class="btn-link" (click)="removeKey()">
+                    Retirer la clé
+                  </button>
+                </p>
+
+                <div class="consent-box">
+                  <p class="consent-what">
+                    <strong>Ce qui sera envoyé à Anthropic :</strong> ton CV original et le texte de
+                    l'offre - rien d'autre (pas ton profil LinkedIn, pas tes preuves). Les données
+                    envoyées via API ne servent pas à l'entraînement des modèles.
+                  </p>
+                  <label class="consent-check">
+                    <input
+                      type="checkbox"
+                      [checked]="consent()"
+                      (change)="consent.set(!consent())"
+                    />
+                    J'ai compris ce qui est envoyé, et je le déclenche moi-même.
+                  </label>
+                  <div class="row">
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      [disabled]="!consent() || adapting()"
+                      (click)="runAdapt()"
+                    >
+                      {{
+                        adapting()
+                          ? "Appel en cours... (jusqu'à une minute)"
+                          : 'Envoyer et récupérer la proposition'
+                      }}
+                    </button>
+                    <span class="hint">La demande envoyée est celle choisie ci-dessus.</span>
+                  </div>
+                </div>
+              }
+            } @else if (llmConfigError()) {
+              <p class="notice notice-err">
+                Les réglages de la clé n'ont pas pu être lus. Réessaie dans un instant.
+              </p>
+            } @else {
+              <p class="hint">Lecture des réglages...</p>
+            }
+            @if (apiNotice(); as n) {
+              <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
             }
           </div>
-        } @else {
-          <p class="notice">Tous les mots importants de l'annonce y sont.</p>
-        }
-      </section>
-    }
-    @if (liveError()) {
-      <p class="notice notice-err">
-        Le calcul n'a pas abouti. Continue à écrire, il se relancera tout seul.
-      </p>
-    }
-    <section>
-      <h3>Relecture</h3>
+        </details>
+      }
+    </cvforge-tool>
+
+    <cvforge-tool
+      name="Relecture"
+      icon="eye"
+      hue="plum"
+      [badge]="remarks().length ? '' + remarks().length : ''"
+    >
       @for (remark of remarks(); track $index) {
         <div class="remark">
           @if (remark.excerpt) {
@@ -241,7 +222,58 @@
       } @empty {
         <p class="hint">Pas de cliché, pas de chiffre sans source. Rien à signaler.</p>
       }
-    </section>
+    </cvforge-tool>
+
+    <cvforge-tool
+      name="Lisible par les logiciels de tri"
+      icon="scan"
+      hue="green"
+      [badge]="readabilityBadge()"
+      (opened)="readabilityOpen.set($event)"
+    >
+      <p class="intro">
+        CVForge fabrique ton PDF puis le relit, comme le fera un logiciel. Aucun outil ne peut
+        prédire la note d'un recruteur, celui-ci non plus.
+      </p>
+      <ul class="checks">
+        @for (check of readability(); track check.label) {
+          <li [class.passed]="check.passed">
+            <cvforge-icon [name]="check.passed ? 'check' : 'alert'" />
+            <div>
+              <strong>{{ check.label }}</strong>
+              <span>{{ check.detail }}</span>
+            </div>
+          </li>
+        } @empty {
+          @if (readabilityError()) {
+            <li class="notice notice-err">{{ readabilityError() }}</li>
+          } @else {
+            <li class="hint">Lecture du PDF...</li>
+          }
+        }
+      </ul>
+    </cvforge-tool>
+
+    <cvforge-tool
+      name="Tes preuves"
+      icon="shield"
+      hue="amber"
+      [badge]="proofs().length ? '' + proofs().length : ''"
+    >
+      @for (proof of proofs(); track proof.id) {
+        <p class="proof">
+          <strong>{{ proof.title }}</strong>
+          @if (proof.content && proof.content !== proof.title) {
+            <span>{{ proof.content }}</span>
+          }
+        </p>
+      } @empty {
+        <p class="hint">
+          Aucune pour l'instant. À l'étape suivante, chaque preuve que tu écris est gardée ici.
+        </p>
+      }
+      <a routerLink="/profil">Gérer mes preuves</a>
+    </cvforge-tool>
   </aside>
 </div>
 

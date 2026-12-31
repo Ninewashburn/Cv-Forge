@@ -32,6 +32,10 @@
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
+.dossier {
+  width: 100%;
+  margin-bottom: 16px;
+}
 .next label {
   display: grid;
   gap: 6px;

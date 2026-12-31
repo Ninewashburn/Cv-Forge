@@ -12,8 +12,10 @@
 }
 .claims li {
   background: var(--card);
-  border-left: 5px solid var(--warn);
-  border-radius: 0 6px 6px 0;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--warn);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   padding: 18px 20px;
 }
 .claims li.confirmed {
@@ -21,8 +23,7 @@
 }
 .claim {
   margin: 0 0 12px;
-  font-size: 18px;
-  font-weight: 620;
+  font: 660 19px/1.35 var(--display);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -58,7 +59,8 @@
 .linked {
   margin: 0;
   background: var(--ok-soft);
-  padding: 10px 14px;
+  border-radius: 11px;
+  padding: 11px 15px;
   overflow-wrap: anywhere;
 }
 .linked .btn-link {

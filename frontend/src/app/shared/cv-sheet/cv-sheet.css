@@ -3,6 +3,7 @@
   --tab-out: 14px;
   display: block;
   background: var(--card);
+  border-radius: 6px;
   box-shadow: var(--sheet-shadow);
   --pad: 34px;
   padding: var(--pad) var(--pad) calc(var(--pad) + 8px);
@@ -28,8 +29,8 @@
 }
 
 .k-name .content {
-  font-size: 1.95em;
-  font-weight: 650;
+  font: 700 1.95em/1.15 var(--display);
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 .k-headline .content {
@@ -91,7 +92,7 @@
   min-width: 92px;
   padding: 4px 10px;
   border: 0;
-  border-radius: 0 3px 3px 0;
+  border-radius: 4px 9px 9px 4px;
   background: var(--mark);
   color: #fff;
   font: 600 12px/1.35 var(--sans);
@@ -108,7 +109,7 @@ button.tab::before {
 .proof {
   margin: 7px 0 10px;
   padding: 9px 12px;
-  border-left: 3px solid var(--mark);
+  border-radius: 9px;
   background: var(--mark-soft);
   font-size: 0.96em;
 }

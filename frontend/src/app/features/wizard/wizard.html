@@ -10,7 +10,13 @@
       [attr.aria-label]="'Étape ' + s.n + ' : ' + s.label"
       (click)="select(s.n)"
     >
-      <span class="n">{{ s.n }}</span>
+      <span class="n">
+        @if (store.step() > s.n) {
+          <cvforge-icon name="check" />
+        } @else {
+          {{ s.n }}
+        }
+      </span>
       <span class="t">{{ s.label }}</span>
     </button>
   }

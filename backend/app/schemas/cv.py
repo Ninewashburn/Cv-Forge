@@ -48,3 +48,11 @@ class CvPreviewRequest(BaseModel):
 class CvPreview(BaseModel):
     blocks: list[CvBlock]
     remarks: list[CvRemark]
+
+
+class ReadabilityCheck(BaseModel):
+    """Contrôle du PDF final : ce qui passe, ou quoi faire."""
+
+    label: str
+    passed: bool
+    detail: str

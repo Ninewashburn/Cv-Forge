@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { catchError, EMPTY } from 'rxjs';
 
 import { APPLICATION_STATUSES, CvBlock } from '../../../core/models';
 import { CvSheet } from '../../../shared/cv-sheet/cv-sheet';
+import { Icon } from '../../../shared/icon/icon';
 import { WizardStore } from '../wizard-store';
 
 /** Étape 5 : export PDF + micro-suivi (réponse ? entretien ? - 3 clics max). */
 @Component({
   selector: 'cvforge-export',
-  imports: [CvSheet],
+  imports: [CvSheet, Icon, RouterLink],
   templateUrl: './export.html',
   styleUrl: './export.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -19,5 +19,10 @@ export const routes: Routes = [
     title: 'Profil & Preuves - CVForge',
     loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
   },
+  {
+    path: 'candidature/:id',
+    title: 'Candidature - CVForge',
+    loadComponent: () => import('./features/candidature/candidature').then((m) => m.Candidature),
+  },
   { path: '**', redirectTo: '' },
 ];

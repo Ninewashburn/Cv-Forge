@@ -23,6 +23,13 @@ export interface CvPreview {
   readonly remarks: CvRemark[];
 }
 
+/** Contrôle du PDF final, relu comme par un logiciel de tri. */
+export interface ReadabilityCheck {
+  readonly label: string;
+  readonly passed: boolean;
+  readonly detail: string;
+}
+
 /** Parcours en cours, enregistré au fil de la frappe. */
 export interface Draft {
   offer_text: string;

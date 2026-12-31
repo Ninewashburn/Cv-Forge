@@ -14,6 +14,10 @@ export class ApplicationService {
     return this.http.get<Application[]>(this.base);
   }
 
+  get(id: string): Observable<Application> {
+    return this.http.get<Application>(`${this.base}/${id}`);
+  }
+
   create(data: ApplicationCreate): Observable<Application> {
     return this.http.post<Application>(this.base, data);
   }

@@ -1,0 +1,33 @@
+@if (intents().length > 1) {
+  <div class="intents" role="group" aria-label="Ce que tu veux demander">
+    @for (intent of intents(); track intent.kind) {
+      <button
+        type="button"
+        [class.on]="kind() === intent.kind"
+        [attr.aria-pressed]="kind() === intent.kind"
+        (click)="choose(intent.kind)"
+      >
+        <strong>{{ intent.label }}</strong>
+        <span>{{ intent.hint }}</span>
+      </button>
+    }
+  </div>
+}
+<button type="button" class="btn btn-primary wide" [disabled]="busy()" (click)="prepare()">
+  {{ busy() ? 'Préparation...' : 'Préparer la consigne' }}
+</button>
+@if (notice(); as n) {
+  <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
+}
+@if (prompt()) {
+  <div class="open">
+    <a class="btn btn-ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+    <a class="btn btn-ghost" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a>
+    <button type="button" class="btn btn-ghost" (click)="copy()">Copier</button>
+  </div>
+  <textarea readonly aria-label="Consigne à copier" [value]="prompt()"></textarea>
+}
+<p class="hint">
+  La consigne interdit d'inventer. C'est toi qui la colles : ce que tu écris dans un chat grand
+  public peut servir à l'entraîner, selon tes réglages.
+</p>

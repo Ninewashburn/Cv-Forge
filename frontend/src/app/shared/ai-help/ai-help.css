@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+.intents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.intents button {
+  display: grid;
+  gap: 1px;
+  align-content: start;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 12px;
+  color: var(--ink);
+  font: 14px/1.3 var(--sans);
+  cursor: pointer;
+}
+.intents span {
+  color: var(--muted);
+}
+.intents button:hover {
+  border-color: var(--accent);
+}
+.intents .on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wide {
+  width: 100%;
+}
+.open {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.open .btn {
+  padding-inline: 8px;
+}
+textarea {
+  height: 132px;
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+.hint {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+}

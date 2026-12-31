@@ -55,8 +55,7 @@ interface SentVersion {
   styles: `
     :host {
       display: block;
-      border-top: 1px solid var(--line);
-      padding: 6px 14px 14px 0;
+      padding-right: 14px;
     }
     summary {
       cursor: pointer;

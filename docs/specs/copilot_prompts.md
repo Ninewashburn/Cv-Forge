@@ -82,3 +82,9 @@ RÈGLES :
 | « Tailor for the Role » (n°7) | Déjà LE prompt principal de CVForge (ADAPTER), en mieux : verrou + Avant/Après. Rien à ajouter. |
 | « Format Fix » (n°6) | Couvert par le **CV Linter V1.5** (pas besoin d'IA). |
 | « Cover Letter » (n°8) | **V2**, onglet « Message de motivation ». Version verrouillée à écrire à ce moment-là : faits du CV uniquement, intérêt prouvable, < 200 mots. |
+
+## 5. ÉCRIRE (message d'accompagnement, ajout 2026-12-31)
+
+Proposé dans le dossier d'une candidature, pas dans l'adaptation du CV : le texte obtenu n'est pas un
+CV et ne passe donc pas par l'Avant/Après. 120 mots, deux faits du CV, et `[À COMPLÉTER]` plutôt
+qu'une raison inventée de viser l'entreprise. Texte exact : `ECRIRE_TEMPLATE`.

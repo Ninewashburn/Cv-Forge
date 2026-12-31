@@ -13,18 +13,13 @@
   } @else {
     <div class="card board">
       <div class="score">
-        <p class="score-num">{{ a.scoreCv }} %</p>
-        <p class="verdict">{{ verdict(a.scoreCv) }}</p>
-        <div
-          class="track"
+        <cvforge-score-ring
+          [score]="a.scoreCv"
+          [potential]="a.scorePotential"
           role="img"
           [attr.aria-label]="'Ton CV couvre ' + a.scoreCv + ' % des mots importants'"
-        >
-          @if (a.scorePotential !== null) {
-            <span class="fill potential" [style.width.%]="a.scorePotential"></span>
-          }
-          <span class="fill" [style.width.%]="a.scoreCv"></span>
-        </div>
+        />
+        <p class="verdict">{{ verdict(a.scoreCv) }}</p>
         @if (a.scorePotential !== null && a.scorePotential > a.scoreCv) {
           <p class="hint">
             {{ a.scorePotential }} % avec ce que ton LinkedIn montre et que ton CV oublie.

@@ -28,6 +28,7 @@
       [disabled]="store.exportBusy()"
       (click)="store.downloadPdf()"
     >
+      <cvforge-icon name="download" />
       {{ store.exportBusy() ? 'Création du PDF...' : 'Télécharger le PDF' }}
     </button>
     @if (store.exportNotice(); as n) {
@@ -39,8 +40,11 @@
       <div class="next">
         <h3>Et ensuite ?</h3>
         <p class="sub">
-          Cette candidature est notée sur ton accueil, avec le CV exact que tu as envoyé.
+          Ta candidature a son dossier : relance, message, pitch et questions à prévoir.
         </p>
+        <a class="btn btn-ghost dossier" [routerLink]="['/candidature', application.id]">
+          <cvforge-icon name="mic" /> Préparer la suite
+        </a>
         <label>
           Où en est-elle ?
           <select #statusSelect (change)="onStatusChange(statusSelect)">
@@ -54,7 +58,7 @@
         @if (store.trackNotice(); as n) {
           <p class="notice" [class.notice-err]="n.tone === 'error'">{{ n.text }}</p>
         }
-        <button type="button" class="btn btn-ghost" (click)="store.newApplication()">
+        <button type="button" class="btn-link" (click)="store.newApplication()">
           Nouvelle offre, même CV
         </button>
       </div>

@@ -1,6 +1,11 @@
 """Schémas I/O Pydantic v2 - contrat de l'API CVForge."""
 
-from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationUpdate
+from app.schemas.application import (
+    ApplicationCreate,
+    ApplicationRead,
+    ApplicationUpdate,
+    Interview,
+)
 from app.schemas.common import (
     ApplicationStatus,
     Confidentiality,
@@ -57,6 +62,7 @@ __all__ = [
     "FactType",
     "FactUpdate",
     "GeneratedSentenceRead",
+    "Interview",
     "LlmConfigRead",
     "LlmConfigWrite",
     "MasterProfileCreate",

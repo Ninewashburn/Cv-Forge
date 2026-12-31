@@ -1,0 +1,195 @@
+@if (application(); as a) {
+  <a routerLink="/" class="back">Mes candidatures</a>
+  <header class="head">
+    <div>
+      <h2>{{ offer()?.title || 'Candidature' }}</h2>
+      <p class="hint" role="status">
+        {{ saved() ? 'Tout est enregistré sur cet appareil.' : 'Enregistrement...' }}
+      </p>
+    </div>
+    <div class="status" role="group" aria-label="Où en est cette candidature ?">
+      @for (s of statuses; track s.value) {
+        <button
+          type="button"
+          [class.on]="s.value === a.status"
+          [attr.aria-pressed]="s.value === a.status"
+          (click)="setStatus(s.value)"
+        >
+          {{ s.label }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <ol class="trail" aria-label="Suivi">
+    @for (m of milestones(); track m.label) {
+      <li [class.done]="m.done" [attr.data-hue]="m.hue">
+        <span class="mark"><cvforge-icon [name]="m.icon" /></span>
+        <strong>{{ m.label }}</strong>
+        <span class="when">{{
+          m.date ? (m.date | date: 'dd/MM/yyyy') : m.done ? 'Fait' : 'À venir'
+        }}</span>
+      </li>
+    }
+  </ol>
+  @if (error()) {
+    <p class="notice notice-err">{{ error() }}</p>
+  }
+
+  <div class="layout">
+    <section class="card main">
+      <div class="tabs" role="group" aria-label="Contenu du dossier">
+        @for (t of tabs; track t.id) {
+          <button
+            type="button"
+            [class.on]="tab() === t.id"
+            [attr.aria-pressed]="tab() === t.id"
+            (click)="tab.set(t.id)"
+          >
+            {{ t.label }}
+          </button>
+        }
+      </div>
+
+      @switch (tab()) {
+        @case ('entretien') {
+          <h3>Ton pitch</h3>
+          <p class="sub">
+            Qui tu es, ce que tu sais faire, pourquoi tu es là. Dis-le à voix haute.
+          </p>
+          <textarea
+            #pitch
+            rows="7"
+            [value]="a.interview.pitch"
+            (input)="editInterview('pitch', pitch.value)"
+            aria-label="Texte du pitch"
+            placeholder="Je suis..."
+          ></textarea>
+          <cvforge-pitch-timer [text]="a.interview.pitch" />
+
+          @for (q of grid; track q.key) {
+            <label class="question">
+              <span class="q">{{ q.label }}</span>
+              <span class="hint">{{ q.hint }}</span>
+              <textarea
+                #answer
+                rows="3"
+                [value]="a.interview[q.key]"
+                (input)="editInterview(q.key, answer.value)"
+              ></textarea>
+            </label>
+          }
+        }
+        @case ('message') {
+          <h3>Message d'accompagnement</h3>
+          <p class="sub">
+            Quelques lignes pour le mail ou le formulaire. Écris-le ici, ou colle ce que ton IA te
+            propose, puis relis-le : c'est toi qui le signes.
+          </p>
+          <textarea
+            #message
+            rows="11"
+            [value]="a.message"
+            (input)="edit({ message: message.value })"
+            aria-label="Message d'accompagnement"
+            placeholder="Bonjour, ..."
+          ></textarea>
+        }
+        @case ('cv') {
+          <cvforge-sent-cv [application]="a" />
+        }
+        @case ('notes') {
+          <h3>Notes</h3>
+          <p class="sub">Nom du recruteur, téléphone, ce qui s'est dit.</p>
+          <textarea
+            #notes
+            rows="11"
+            [value]="a.notes"
+            (input)="edit({ notes: notes.value })"
+            aria-label="Notes"
+          ></textarea>
+        }
+      }
+    </section>
+
+    <aside aria-labelledby="tools-title">
+      <h3 id="tools-title">Outils et assistance</h3>
+
+      <cvforge-tool
+        name="Relance"
+        icon="bell"
+        hue="ember"
+        [badge]="due() ? 'À faire' : ''"
+        [open]="true"
+      >
+        <div class="quick">
+          <button type="button" class="btn btn-ghost" (click)="remindIn(7)">Dans 7 jours</button>
+          <button type="button" class="btn btn-ghost" (click)="remindIn(14)">Dans 14 jours</button>
+        </div>
+        <label class="day">
+          Ou choisis un jour
+          <input
+            #day
+            type="date"
+            [value]="a.remind_on ?? ''"
+            (change)="edit({ remind_on: day.value || null })"
+          />
+        </label>
+        @if (a.remind_on) {
+          <button type="button" class="btn btn-primary wide" (click)="addToCalendar()">
+            <cvforge-icon name="calendar" /> Ajouter à mon agenda
+          </button>
+          <p class="hint">
+            C'est ton agenda qui te préviendra : CVForge ne surveille rien une fois fermé.
+          </p>
+        }
+      </cvforge-tool>
+
+      @if (unproven().length > 0) {
+        <cvforge-tool
+          name="On risque de te demander"
+          icon="chat"
+          hue="amber"
+          [badge]="'' + unproven().length"
+          [open]="tab() === 'entretien'"
+        >
+          <p class="hint">Tu as ajouté ces lignes sans preuve. Prépare un exemple concret.</p>
+          <ul class="asks">
+            @for (text of unproven(); track $index) {
+              <li>{{ text }}</li>
+            }
+          </ul>
+        </cvforge-tool>
+      }
+
+      <cvforge-tool name="Aide de ton IA" icon="sparkle" hue="violet" [open]="tab() === 'message'">
+        <p class="hint intro">
+          Pour écrire le message d'accompagnement, à partir du CV envoyé et de rien d'autre.
+        </p>
+        <cvforge-ai-help [intents]="messageIntent" [build]="buildPrompt" kind="ecrire" />
+      </cvforge-tool>
+
+      <cvforge-tool name="Liens utiles" icon="link" hue="blue">
+        <ul class="links">
+          <li>
+            <a [href]="links.interview" target="_blank" rel="noopener">Simulateur d'entretien</a>
+            <span class="hint">Apec</span>
+          </li>
+          <li>
+            <a [href]="links.jobs" target="_blank" rel="noopener">Ce que recouvre le métier</a>
+            <span class="hint">MétierScope, France Travail</span>
+          </li>
+        </ul>
+      </cvforge-tool>
+
+      <button type="button" class="btn-link danger" (click)="remove()">
+        Retirer cette candidature
+      </button>
+    </aside>
+  </div>
+} @else if (error()) {
+  <p class="notice notice-err">{{ error() }}</p>
+  <a routerLink="/" class="btn btn-ghost">Retour à l'accueil</a>
+} @else {
+  <p class="hint">Ouverture du dossier...</p>
+}

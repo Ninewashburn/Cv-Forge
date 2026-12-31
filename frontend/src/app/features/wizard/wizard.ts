@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
+import { Icon } from '../../shared/icon/icon';
 import { AdaptationStep } from './steps/adaptation';
 import { AnalyseStep } from './steps/analyse';
 import { AvantApresStep } from './steps/avant-apres';
@@ -13,7 +14,7 @@ import { WizardStore } from './wizard-store';
  */
 @Component({
   selector: 'cvforge-wizard',
-  imports: [SourcesStep, AnalyseStep, AdaptationStep, AvantApresStep, ExportStep],
+  imports: [Icon, SourcesStep, AnalyseStep, AdaptationStep, AvantApresStep, ExportStep],
   templateUrl: './wizard.html',
   styleUrl: './wizard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

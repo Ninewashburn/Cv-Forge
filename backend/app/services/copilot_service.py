@@ -1,6 +1,6 @@
 """Mode copilote - bibliothèque de prompts verrouillés.
 
-Quatre intentions (spec canonique : ``docs/specs/copilot_prompts.md``), un
+Cinq intentions (spec canonique : ``docs/specs/copilot_prompts.md``), un
 pattern commun : **ce qui manque n'est jamais ajouté**, il est listé « À
 compléter par le candidat ». ADAPTER est le défaut ; son retour passe
 obligatoirement par l'Avant/Après.
@@ -66,11 +66,24 @@ ACCROCHER_TEMPLATE = """Rédige une accroche de 3 lignes maximum pour ce CV, cib
 === CV ===
 {cv_text}"""
 
+ECRIRE_TEMPLATE = """Rédige le message qui accompagnera ma candidature à cette offre. RÈGLES :
+1. Uniquement des faits du CV. INTERDIT d'inventer une expérience, un chiffre, une qualité ou un lien avec l'entreprise.
+2. 120 mots maximum : pourquoi ce poste, deux faits du CV qui y répondent, une phrase de clôture.
+3. Pas de « passionné par », pas d'adjectifs autoproclamés (dynamique, motivé, rigoureux), pas de flatterie.
+4. Si une information manque (nom du recruteur, raison de viser cette entreprise), laisse [À COMPLÉTER] à cet endroit.
+
+=== OFFRE D'EMPLOI ===
+{offer_text}
+
+=== CV - SOURCE DE VÉRITÉ UNIQUE ===
+{cv_text}"""
+
 _TEMPLATES: dict[PromptKind, str] = {
     PromptKind.ADAPTER: ADAPTER_TEMPLATE,
     PromptKind.AUDITER: AUDITER_TEMPLATE,
     PromptKind.MUSCLER: MUSCLER_TEMPLATE,
     PromptKind.ACCROCHER: ACCROCHER_TEMPLATE,
+    PromptKind.ECRIRE: ECRIRE_TEMPLATE,
 }
 
 

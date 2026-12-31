@@ -21,7 +21,7 @@ textarea {
   width: 100%;
   margin-top: 5px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 11px;
   padding: 9px 12px;
   font: 16px/1.5 var(--sans);
   color: var(--ink);
@@ -33,7 +33,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--accent);
   outline-offset: 0;
   border-color: transparent;
 }
@@ -59,7 +59,7 @@ textarea:focus {
 .btn-import {
   background: none;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--ink);
   font: 600 14.5px var(--sans);
   padding: 4px 10px;
@@ -67,8 +67,8 @@ textarea:focus {
   white-space: nowrap;
 }
 .btn-import:hover:not(:disabled) {
-  border-color: var(--ember);
-  color: var(--ember);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .btn-import:disabled {
   opacity: 0.55;
@@ -133,7 +133,7 @@ textarea:focus {
 /* État vide accueillant : les données d'abord, le formulaire à la demande. */
 .empty-state {
   border: 1px dashed var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: transparent;
   padding: 26px 20px;
   text-align: center;
@@ -154,7 +154,7 @@ textarea:focus {
   margin-bottom: 12px;
 }
 .item.editing {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--accent);
 }
 .item-head {
   display: flex;
@@ -210,7 +210,7 @@ textarea:focus {
 
 .link-facts {
   border: 1px dashed var(--line);
-  border-radius: 8px;
+  border-radius: 11px;
   padding: 10px 12px;
   margin: 0;
 }
@@ -231,7 +231,7 @@ textarea:focus {
 .fact-check input {
   width: auto;
   margin: 0;
-  accent-color: var(--ember);
+  accent-color: var(--accent);
 }
 
 .btn-link.attach {

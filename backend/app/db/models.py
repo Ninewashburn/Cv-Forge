@@ -8,9 +8,19 @@ est rejetée par le moteur de validation, jamais exportée.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, SyncReadyMixin
@@ -152,7 +162,7 @@ class GeneratedSentence(Base, SyncReadyMixin):
 
 
 class Application(Base, SyncReadyMixin):
-    """Micro-tracking : une candidature exportée, son statut en 3 clics max."""
+    """Dossier d'une candidature : statut, relance, message, préparation d'entretien."""
 
     __tablename__ = "application"
 
@@ -165,6 +175,12 @@ class Application(Base, SyncReadyMixin):
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC)
     )
     notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    remind_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    message: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    # Réponses préparées (grille des 5P) : voir schemas.application.Interview.
+    interview: Mapped[dict] = mapped_column(
+        JSON, nullable=False, default=dict, server_default="{}"
+    )
 
     offer: Mapped[Offer] = relationship()
     variant: Mapped[CvVariant | None] = relationship()

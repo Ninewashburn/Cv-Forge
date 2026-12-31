@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -9,9 +16,10 @@ import { ApplicationService, BackupService, OfferService, ProfileService } from 
 import { describeError } from '../../core/api/errors';
 import { downloadBlob } from '../../core/download';
 import { Application, APPLICATION_STATUSES, fail, Notice, ok } from '../../core/models';
+import { isDue } from '../../core/reminder';
 import { CvSheet } from '../../shared/cv-sheet/cv-sheet';
+import { Icon } from '../../shared/icon/icon';
 import { WizardStore } from '../wizard/wizard-store';
-import { SentCv } from './sent-cv';
 import { SHOWCASE_BLOCKS, SHOWCASE_MARKS, SHOWCASE_OPEN } from './showcase';
 
 type ConnectionState = 'loading' | 'connected' | 'error';
@@ -33,7 +41,7 @@ const TRACK_FALLBACK = "Le statut n'a pas pu être enregistré. Réessaie.";
  *  les candidatures suivies et la sauvegarde (export/import ZIP). */
 @Component({
   selector: 'cvforge-home',
-  imports: [RouterLink, DatePipe, CvSheet, SentCv],
+  imports: [RouterLink, DatePipe, CvSheet, Icon],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,8 +71,10 @@ export class Home {
   protected readonly applications = signal<TrackedApplication[]>([]);
   protected readonly applicationsNotice = signal<Notice | null>(null);
   protected readonly statuses = APPLICATION_STATUSES;
-  /** Candidature dont le CV envoyé est affiché. */
-  protected readonly openedId = signal<string | null>(null);
+  /** Relances du jour ou en retard : dites en haut de la liste. */
+  protected readonly dueCount = computed(
+    () => this.applications().filter((t) => this.isDue(t)).length,
+  );
 
   constructor() {
     this.loadProfile();
@@ -88,27 +98,9 @@ export class Home {
     void this.router.navigateByUrl('/atelier');
   }
 
-  protected toggleSent(tracked: TrackedApplication): void {
-    const id = tracked.application.id;
-    this.openedId.set(this.openedId() === id ? null : id);
-  }
-
-  protected removeApplication(tracked: TrackedApplication): void {
-    if (!window.confirm(`Retirer « ${tracked.title} » de tes candidatures ?`)) return;
-    this.applicationsNotice.set(null);
-    this.applicationService
-      .remove(tracked.application.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () =>
-          this.applications.update((list) =>
-            list.filter((t) => t.application.id !== tracked.application.id),
-          ),
-        error: (err: unknown) =>
-          this.applicationsNotice.set(
-            fail(describeError(err, "La candidature n'a pas pu être retirée. Réessaie.")),
-          ),
-      });
+  /** Une relance n'a plus de sens une fois la réponse reçue. */
+  protected isDue({ application }: TrackedApplication): boolean {
+    return application.status === 'envoyee' && isDue(application.remind_on);
   }
 
   /** Sauvegarde ZIP reçue comme un fichier : on peut dire si ça a marché. Avant,

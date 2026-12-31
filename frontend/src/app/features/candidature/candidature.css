@@ -1,0 +1,226 @@
+:host {
+  display: block;
+}
+.back {
+  display: inline-block;
+  padding-block: 6px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+}
+.head h2 {
+  max-width: 26ch;
+}
+.head p {
+  margin: 0;
+}
+
+/* Statut : un geste, tout visible. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #e8e4f6;
+}
+.status button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  padding: 8px 14px;
+  font: 640 15px var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.status .on {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+/* Frise de suivi. */
+.trail {
+  list-style: none;
+  margin: 26px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.trail li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  color: var(--muted);
+}
+.trail li + li::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  width: 26%;
+  border-top: 2px dotted #c5bfe0;
+}
+.trail .mark {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+.trail .done .mark {
+  border-color: var(--hue);
+  background: var(--hue-soft);
+  color: var(--hue);
+}
+.trail .done strong {
+  color: var(--ink);
+}
+.trail strong {
+  align-self: end;
+  line-height: 1.2;
+}
+.when {
+  align-self: start;
+  font-size: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 26px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 10px;
+}
+aside > h3 {
+  margin: 4px 0;
+}
+.main {
+  padding: 8px 26px 28px;
+}
+.tabs {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+.tabs button {
+  flex: none;
+  min-height: 52px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  padding: 0;
+  font: 640 15.5px var(--sans);
+  color: var(--muted);
+  cursor: pointer;
+}
+.tabs .on {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+cvforge-pitch-timer {
+  margin: 14px 0 30px;
+}
+.question {
+  display: block;
+  margin-top: 22px;
+}
+.question .q {
+  display: block;
+  font: 680 18px/1.3 var(--display);
+}
+.question .hint {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.quick .btn {
+  padding-inline: 6px;
+}
+.day {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.wide {
+  width: 100%;
+}
+aside .hint {
+  margin: 10px 0 0;
+}
+aside .intro {
+  margin: 0 0 12px;
+}
+.asks,
+.links {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+}
+.asks li {
+  background: var(--warn-soft);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 600;
+}
+.links .hint {
+  display: block;
+  margin: 0;
+}
+.links a {
+  font-weight: 620;
+}
+aside > .btn-link {
+  justify-self: start;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .main {
+    padding: 4px 16px 20px;
+  }
+  .status {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .trail {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 8px;
+  }
+  .trail li + li::before {
+    display: none;
+  }
+  .tabs {
+    gap: 20px;
+  }
+}
