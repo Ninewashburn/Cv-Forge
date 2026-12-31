@@ -81,8 +81,9 @@ def _pack_sources() -> None:
         archive.write(BACKEND / "web_bridge.py", "web_bridge.py")
         archive.write(BACKEND / "alembic.ini", "alembic.ini")
         for folder in ("app", "alembic"):
-            for path in sorted((BACKEND / folder).rglob("*.py")):
-                archive.write(path, path.relative_to(BACKEND).as_posix())
+            for path in sorted((BACKEND / folder).rglob("*")):
+                if path.is_file() and "__pycache__" not in path.parts:
+                    archive.write(path, path.relative_to(BACKEND).as_posix())
         with tempfile.TemporaryDirectory() as tmp:
             _pip_download(Path(tmp), "--no-binary=:all:", MARKUPSAFE)
             source = next(Path(tmp).glob("*.tar.gz")).read_bytes()

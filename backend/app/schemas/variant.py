@@ -22,12 +22,21 @@ class CvVariantCreate(BaseModel):
     offer_id: str
 
 
+class ConfirmedAddition(BaseModel):
+    """Passage ajouté au CV, confirmé dans l'Avant/Après, avec sa preuve s'il en a une."""
+
+    text: str = Field(min_length=1)
+    proof_id: str | None = None
+
+
 class VariantCreateRequest(BaseModel):
     """Corps optionnel de POST /offers/{id}/variants : avec ``adapted_text``,
     la variante porte l'adaptation du wizard (manuelle/copilote) au lieu
-    d'être générée depuis les faits."""
+    d'être générée depuis les faits. ``additions`` garde la trace de ce que
+    l'utilisateur a confirmé, et de la preuve reliée à chaque passage."""
 
     adapted_text: str | None = None
+    additions: list[ConfirmedAddition] = Field(default_factory=list)
 
 
 class CvVariantUpdate(BaseModel):

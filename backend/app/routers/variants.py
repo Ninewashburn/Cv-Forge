@@ -1,6 +1,6 @@
 """Variantes de CV : lecture, adaptation (texte « après »), export PDF, suppression."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -33,7 +33,10 @@ def delete_variant(variant_id: str, session: Session = Depends(get_session)) -> 
 @router.get("/{variant_id}/pdf")
 def variant_pdf(variant_id: str, session: Session = Depends(get_session)) -> Response:
     """PDF propre et parsable du texte « après » validé (fpdf2, 100 % local)."""
-    content, filename = pdf_service.variant_pdf(session, variant_id)
+    try:
+        content, filename = pdf_service.variant_pdf(session, variant_id)
+    except pdf_service.UnsupportedTextError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return Response(
         content=content,
         media_type="application/pdf",

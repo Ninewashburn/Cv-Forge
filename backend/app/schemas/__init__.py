@@ -29,6 +29,7 @@ from app.schemas.profile import (
 )
 from app.schemas.proof import ProofCreate, ProofRead, ProofUpdate
 from app.schemas.variant import (
+    ConfirmedAddition,
     CvVariantCreate,
     CvVariantRead,
     CvVariantUpdate,
@@ -44,6 +45,7 @@ __all__ = [
     "ApplicationStatus",
     "ApplicationUpdate",
     "Confidentiality",
+    "ConfirmedAddition",
     "CopilotPromptRead",
     "CopilotPromptRequest",
     "CvVariantCreate",

@@ -17,6 +17,8 @@ class ApplicationCreate(BaseModel):
 
 class ApplicationUpdate(BaseModel):
     status: ApplicationStatus | None = None
+    # Le CV envoyé a été corrigé puis renvoyé : la version précédente reste en base.
+    variant_id: str | None = None
     notes: str | None = None
 
 

@@ -7,16 +7,19 @@ source - règle produit non négociable, appliquée côté serveur.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import CvVariant, GeneratedSentence
-from app.schemas import CvVariantUpdate
-from app.services import fact_service, keyword_engine
+from app.schemas import ConfirmedAddition, CvVariantUpdate
+from app.services import fact_service, keyword_engine, proof_service
 from app.services.analysis_service import _ensure_analyzed
 from app.services.errors import NotFoundError
 from app.services.profile_service import get_or_create_profile
 
+NO_PROOF_REASON = "Confirmé par l'utilisateur, sans preuve enregistrée."
 REJECTION_REASON_NO_SOURCE = "Sans source : aucune référence à un fait validé."
 
 
@@ -81,9 +84,15 @@ def generate_variant(session: Session, offer_id: str) -> CvVariant:
     return variant
 
 
-def create_manual_variant(session: Session, offer_id: str, adapted_text: str) -> CvVariant:
+def create_manual_variant(
+    session: Session,
+    offer_id: str,
+    adapted_text: str,
+    additions: Sequence[ConfirmedAddition] = (),
+) -> CvVariant:
     """Variante portée par le wizard : le texte « après » a été validé ajout par
-    ajout dans l'Avant/Après - il arrive donc déjà ``validated``."""
+    ajout dans l'Avant/Après - il arrive donc déjà ``validated``. Chaque ajout
+    confirmé est conservé avec sa preuve : c'est la trace de ce qui a été envoyé."""
     offer = _ensure_analyzed(session, offer_id)
     profile = get_or_create_profile(session)
     keywords = [tuple(kw) for kw in offer.keywords]
@@ -95,6 +104,18 @@ def create_manual_variant(session: Session, offer_id: str, adapted_text: str) ->
         match_score=keyword_engine.coverage(keywords, adapted_text)["score"],
         status="validated",
     )
+    for position, addition in enumerate(additions):
+        if addition.proof_id is not None:
+            proof_service.get_proof(session, addition.proof_id)  # NotFoundError sinon
+        variant.sentences.append(
+            GeneratedSentence(
+                text=addition.text,
+                source_proof_ids=[addition.proof_id] if addition.proof_id else [],
+                status="valid",
+                reason=None if addition.proof_id else NO_PROOF_REASON,
+                position=position,
+            )
+        )
     session.add(variant)
     session.commit()
     return variant

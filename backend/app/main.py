@@ -21,6 +21,8 @@ from app.core.db import run_migrations
 from app.routers import (
     applications_router,
     backup_router,
+    cv_router,
+    draft_router,
     extract_router,
     facts_router,
     llm_router,
@@ -98,6 +100,8 @@ def create_app() -> FastAPI:
     app.include_router(variants_router)
     app.include_router(applications_router)
     app.include_router(backup_router)
+    app.include_router(cv_router)
+    app.include_router(draft_router)
     app.include_router(extract_router)
     app.include_router(llm_router)
 

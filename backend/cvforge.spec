@@ -27,6 +27,7 @@ datas = [
     (str(FRONTEND_BUILD), "static"),
     (str(BACKEND / "alembic"), "alembic"),
     (str(BACKEND / "alembic.ini"), "."),
+    (str(BACKEND / "app" / "assets"), "app/assets"),
 ]
 binaries = []
 hiddenimports = ["multipart"]
